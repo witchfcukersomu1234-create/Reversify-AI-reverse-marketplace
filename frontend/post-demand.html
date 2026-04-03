@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Your Demand | Reversify</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    
+    <!-- Role-Based UI Script -->
+    <script src="js/role-based-ui.js"></script>
+    
+    <style>
+        .form-page {
+            min-height: 100vh;
+            padding: 120px 5% 80px;
+        }
+        
+        .form-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .form-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .form-header h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+        
+        .form-header p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+        
+        .demand-form {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            padding: 50px;
+            box-shadow: 0 20px 60px var(--shadow);
+        }
+        
+        .form-section {
+            margin-bottom: 40px;
+        }
+        
+        .form-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        
+        .form-group label .required {
+            color: var(--danger);
+        }
+        
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-elevated);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 1.05rem;
+            transition: all 0.3s var(--transition-smooth);
+        }
+        
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+        
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .price-input-group {
+            position: relative;
+        }
+        
+        .price-input-group .currency {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        
+        .price-input-group input {
+            padding-left: 45px;
+        }
+        
+        .ai-suggestion {
+            background: linear-gradient(135deg, rgba(0, 210, 255, 0.1), rgba(255, 94, 0, 0.1));
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .ai-suggestion i {
+            color: var(--accent);
+            font-size: 1.3rem;
+        }
+        
+        .ai-suggestion-content {
+            flex: 1;
+        }
+        
+        .ai-suggestion-content strong {
+            display: block;
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .ai-suggestion-content span {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        
+        .file-upload {
+            border: 2px dashed var(--border-light);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s var(--transition-smooth);
+        }
+        
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: var(--bg-elevated);
+        }
+        
+        .file-upload i {
+            font-size: 3rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+        
+        .file-upload input {
+            display: none;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .form-actions .btn {
+            flex: 1;
+        }
+        
+        .progress-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .progress-indicator::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border-light);
+            z-index: 0;
+        }
+        
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .progress-step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--border-light);
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: all 0.3s var(--transition-smooth);
+        }
+        
+        .progress-step.active .progress-step-circle {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+        
+        .progress-step.completed .progress-step-circle {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+        
+        .progress-step-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        
+        .progress-step.active .progress-step-label {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        
+        /* Collapsible Field Styles */
+        .collapsible-field {
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            overflow: hidden;
+        }
+        
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s var(--transition-smooth);
+        }
+        
+        .collapsible-header:hover {
+            background: rgba(0,210,255,0.05);
+        }
+        
+        .collapsible-header label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .collapsible-header i {
+            color: var(--text-muted);
+            transition: transform 0.3s var(--transition-smooth);
+        }
+        
+        .collapsible-content {
+            padding: 20px;
+            border-top: 1px solid var(--border-light);
+            background: var(--bg-card);
+        }
+        
+        .collapsible-content label {
+            display: block !important;
+            margin-bottom: 10px !important;
+        }
+        
+        .collapsible-content input[type="radio"],
+        .collapsible-content input[type="checkbox"] {
+            margin-right: 8px;
+        }
+        
+        /* Specification Group Styles */
+        .spec-group {
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            overflow: hidden;
+        }
+        
+        .spec-item {
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .spec-item:last-child {
+            border-bottom: none;
+        }
+        
+        .spec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s var(--transition-smooth);
+            background: var(--bg-elevated);
+        }
+        
+        .spec-header:hover {
+            background: rgba(0,210,255,0.03);
+        }
+        
+        .spec-header label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        
+        .spec-header i {
+            color: var(--text-muted);
+            transition: transform 0.3s var(--transition-smooth);
+        }
+        
+        .spec-content {
+            padding: 15px 20px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-light);
+        }
+        
+        .spec-content label {
+            display: block !important;
+            margin-bottom: 8px !important;
+            color: var(--text-main);
+        }
+        
+        .spec-content input[type="radio"] {
+            margin-right: 10px;
+        }
+        
+        /* Image Upload Styles */
+        .image-preview {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .image-preview .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--danger);
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .image-preview .remove-btn:hover {
+            background: var(--danger);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .file-upload.dragover {
+            background: rgba(0, 210, 255, 0.1);
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="fa-solid fa-sun sun-icon"></i>
+        <i class="fa-solid fa-moon moon-icon"></i>
+    </button>
+
+    <!-- Background -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- NAVBAR -->
+    <header class="navbar glass">
+        <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+            <div class="logo-icon">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+            </div>
+            <span class="logo-text">Reversify</span>
+        </div>
+        
+        <nav class="nav-links">
+            <a href="index.html#marketplace" class="nav-link">Marketplace</a>
+            <a href="index.html#how-it-works" class="nav-link">How it Works</a>
+            <a href="seller-dashboard.html" class="nav-link">Sellers</a>
+        </nav>
+        
+        <div class="nav-actions">
+            <button class="btn btn-ghost" onclick="window.location.href='profile.html'">
+                <i class="fa-regular fa-user"></i> Profile
+            </button>
+        </div>
+    </header>
+
+    <div class="form-page">
+        <div class="form-container">
+            <div class="form-header">
+                <h1>Post Your <span class="gradient-text">Demand</span></h1>
+                <p>Tell us what you're looking for and let sellers compete for your business</p>
+            </div>
+
+            <!-- Progress Indicator -->
+            <div class="progress-indicator">
+                <div class="progress-step active">
+                    <div class="progress-step-circle">1</div>
+                    <div class="progress-step-label">What</div>
+                </div>
+                <div class="progress-step">
+                    <div class="progress-step-circle">2</div>
+                    <div class="progress-step-label">Details</div>
+                </div>
+                <div class="progress-step">
+                    <div class="progress-step-circle">3</div>
+                    <div class="progress-step-label">Price</div>
+                </div>
+                <div class="progress-step">
+                    <div class="progress-step-circle">4</div>
+                    <div class="progress-step-label">Review</div>
+                </div>
+            </div>
+
+            <form class="demand-form" id="demandForm">
+                <!-- Basic Info -->
+                <!-- Category First -->
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <i class="fa-solid fa-tag"></i>
+                        Select Category
+                    </h3>
+                    
+                    <div class="form-group">
+                        <label for="productName">
+                            What exactly are you looking for? <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="productName" 
+                            class="form-input" 
+                            placeholder="e.g., MacBook M1 13 inch 256GB, iPhone 14 Pro Max 128GB, Honda City ZX 2022"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category">
+                            Category <span class="required">*</span>
+                        </label>
+                        <select id="category" class="form-select" required onchange="updateDynamicFields()">
+                            <option value="">Select a category</option>
+                            <option value="Electronics">📱 Electronics</option>
+                            <option value="Vehicles">🚗 Vehicles</option>
+                            <option value="Real Estate">🏠 Real Estate</option>
+                            <option value="Furniture">🪑 Furniture</option>
+                            <option value="Services">🔧 Services</option>
+                            <option value="Other">📦 Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Dynamic Fields Container -->
+                    <div id="dynamicFields"></div>
+                </div>
+
+                <!-- Location & Timeline -->
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <i class="fa-solid fa-map-marker-alt"></i>
+                        Location & Timeline
+                    </h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="state">
+                                State <span class="required">*</span>
+                            </label>
+                            <select id="state" class="form-select" required onchange="updateCityOptions()">
+                                <option value="">Select State</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                                <option value="Gujarat">Gujarat</option>
+                                <option value="Karnataka">Karnataka</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Tamil Nadu">Tamil Nadu</option>
+                                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                <option value="West Bengal">West Bengal</option>
+                                <option value="Rajasthan">Rajasthan</option>
+                                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                <option value="Telangana">Telangana</option>
+                                <option value="Kerala">Kerala</option>
+                                <option value="Punjab">Punjab</option>
+                                <option value="Haryana">Haryana</option>
+                                <option value="Bihar">Bihar</option>
+                                <option value="Odisha">Odisha</option>
+                                <option value="Jharkhand">Jharkhand</option>
+                                <option value="Chhattisgarh">Chhattisgarh</option>
+                                <option value="Assam">Assam</option>
+                                <option value="Uttarakhand">Uttarakhand</option>
+                                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                <option value="Goa">Goa</option>
+                                <option value="Jammu & Kashmir">Jammu & Kashmir</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="city">
+                                City <span class="required">*</span>
+                            </label>
+                            <select id="city" class="form-select" required disabled>
+                                <option value="">Select State first</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="timeline">
+                            When do you need this? <span class="required">*</span>
+                        </label>
+                        <select id="timeline" class="form-select" required>
+                            <option value="">Select timeline</option>
+                            <option value="urgent">Urgent (Within 24 hours)</option>
+                            <option value="week">Within a week</option>
+                            <option value="month">Within a month</option>
+                            <option value="flexible">Flexible</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Pricing -->
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <i class="fa-solid fa-indian-rupee-sign"></i>
+                        Pricing
+                    </h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="targetPrice">
+                                Target Price <span class="required">*</span>
+                            </label>
+                            <div class="price-input-group">
+                                <span class="currency">₹</span>
+                                <input 
+                                    type="number" 
+                                    id="targetPrice" 
+                                    class="form-input" 
+                                    placeholder="85,000"
+                                    min="0"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="maxBudget">
+                                Maximum Budget (Optional)
+                            </label>
+                            <div class="price-input-group">
+                                <span class="currency">₹</span>
+                                <input 
+                                    type="number" 
+                                    id="maxBudget" 
+                                    class="form-input" 
+                                    placeholder="90,000"
+                                    min="0"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-suggestion">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <div class="ai-suggestion-content">
+                            <strong>AI Price Oracle Suggestion</strong>
+                            <span>Based on market data, the fair price range is ₹82,000 - ₹88,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Images Upload -->
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <i class="fa-solid fa-images"></i>
+                        Images (Optional)
+                    </h3>
+                    
+                    <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <h4 style="margin-bottom: 8px;">Upload reference images</h4>
+                        <p style="color: var(--text-muted); font-size: 0.95rem;">
+                            Click to browse or drag & drop files here
+                        </p>
+                        <input type="file" id="fileInput" multiple accept="image/*">
+                    </div>
+                    
+                    <!-- Image Preview Container -->
+                    <div id="imagePreviewContainer" style="display: none; margin-top: 20px;">
+                        <h4 style="margin-bottom: 15px; color: var(--text-main);">Selected Images:</h4>
+                        <div id="imagePreviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 15px;"></div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost btn-large" onclick="window.location.href='index.html'">
+                        <i class="fa-solid fa-arrow-left"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-glow btn-large">
+                        <i class="fa-solid fa-paper-plane"></i> Post Demand
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        // Dynamic Fields Configuration
+        const categoryFields = {
+            Electronics: {
+                productType: {
+                    label: 'Product Type',
+                    type: 'select',
+                    options: ['Smartphone', 'Laptop', 'Tablet', 'TV', 'Camera', 'Gaming Console', 'Headphones', 'Smartwatch', 'Other']
+                },
+                brand: {
+                    label: 'Brand',
+                    type: 'select',
+                    options: ['Apple', 'Samsung', 'Google', 'OnePlus', 'Xiaomi', 'Sony', 'HP', 'Dell', 'Lenovo', 'Other']
+                },
+                condition: {
+                    label: 'Condition',
+                    type: 'radio',
+                    options: ['New', 'Like New', 'Used - Good', 'Used - Fair']
+                },
+                specs: {
+                    label: 'Specifications',
+                    type: 'spec-group',
+                    options: {
+                        storage: ['64GB', '128GB', '256GB', '512GB', '1TB'],
+                        ram: ['4GB', '8GB', '16GB', '32GB'],
+                        screenSize: ['13 inch', '14 inch', '15.6 inch', '17 inch'],
+                        color: ['Black', 'Silver', 'Blue', 'White', 'Red', 'Green'],
+                        modelYear: ['2020', '2021', '2022', '2023', '2024']
+                    }
+                },
+                delivery: {
+                    label: 'Delivery Preference',
+                    type: 'select',
+                    options: ['Pickup', 'Courier', 'Same Day Delivery', 'Standard Delivery']
+                }
+            },
+            Vehicles: {
+                vehicleType: {
+                    label: 'Vehicle Type',
+                    type: 'select',
+                    options: ['Car', 'Motorcycle', 'Scooter', 'Truck', 'SUV', 'Other']
+                },
+                brand: {
+                    label: 'Brand',
+                    type: 'select',
+                    options: ['Honda', 'Toyota', 'Maruti Suzuki', 'Hyundai', 'Tata', 'Mahindra', 'BMW', 'Mercedes', 'Other']
+                },
+                fuelType: {
+                    label: 'Fuel Type',
+                    type: 'radio',
+                    options: ['Petrol', 'Diesel', 'Electric', 'Hybrid', 'CNG']
+                },
+                year: {
+                    label: 'Year',
+                    type: 'select',
+                    options: Array.from({length: 10}, (_, i) => new Date().getFullYear() - i)
+                },
+                condition: {
+                    label: 'Condition',
+                    type: 'radio',
+                    options: ['New', 'Like New', 'Used - Good', 'Used - Fair']
+                },
+                inspection: {
+                    label: 'Inspection Preference',
+                    type: 'select',
+                    options: ['Pre-purchase Inspection', 'Self Inspection', 'No Inspection Needed']
+                }
+            },
+            RealEstate: {
+                propertyType: {
+                    label: 'Property Type',
+                    type: 'select',
+                    options: ['Apartment', 'House', 'Villa', 'Plot', 'Commercial', 'Other']
+                },
+                bedrooms: {
+                    label: 'Bedrooms',
+                    type: 'select',
+                    options: ['1 RK', '1 BHK', '2 BHK', '3 BHK', '4 BHK', '5+ BHK']
+                },
+                furnishing: {
+                    label: 'Furnishing',
+                    type: 'radio',
+                    options: ['Fully Furnished', 'Semi Furnished', 'Unfurnished']
+                },
+                size: {
+                    label: 'Size (sq ft)',
+                    type: 'select',
+                    options: ['< 500', '500-1000', '1000-1500', '1500-2000', '2000-3000', '> 3000']
+                },
+                delivery: {
+                    label: 'Delivery Preference',
+                    type: 'select',
+                    options: ['Immediate', 'Within 15 days', 'Within 30 days', 'Flexible']
+                }
+            },
+            Furniture: {
+                furnitureType: {
+                    label: 'Furniture Type',
+                    type: 'select',
+                    options: ['Sofa', 'Bed', 'Dining Table', 'Wardrobe', 'Chair', 'Mattress', 'Other']
+                },
+                material: {
+                    label: 'Material',
+                    type: 'select',
+                    options: ['Wood', 'Metal', 'Plastic', 'Fabric', 'Leather', 'Glass', 'Other']
+                },
+                condition: {
+                    label: 'Condition',
+                    type: 'radio',
+                    options: ['New', 'Like New', 'Used - Good', 'Used - Fair']
+                },
+                size: {
+                    label: 'Size',
+                    type: 'select',
+                    options: ['Small', 'Medium', 'Large', 'Extra Large']
+                },
+                delivery: {
+                    label: 'Delivery Preference',
+                    type: 'select',
+                    options: ['Pickup Only', 'Local Delivery', 'Professional Assembly', 'Standard Delivery']
+                }
+            },
+            Services: {
+                serviceType: {
+                    label: 'Service Type',
+                    type: 'select',
+                    options: ['Home Repair', 'Tutoring', 'Fitness', 'Beauty', 'Consulting', 'Delivery', 'Other']
+                },
+                experience: {
+                    label: 'Experience Level',
+                    type: 'radio',
+                    options: ['Beginner', 'Intermediate', 'Expert', 'Professional']
+                },
+                availability: {
+                    label: 'Availability',
+                    type: 'select',
+                    options: ['Immediate', 'Within 24 hours', 'Within 3 days', 'Flexible']
+                },
+                location: {
+                    label: 'Service Location',
+                    type: 'radio',
+                    options: ['On-site', 'Remote', 'Both']
+                }
+            },
+            Other: {
+                description: {
+                    label: 'Brief Description',
+                    type: 'text',
+                    placeholder: 'What are you looking for?'
+                }
+            }
+        };
+
+        // Update dynamic fields based on category
+        function updateDynamicFields() {
+            const category = document.getElementById('category').value;
+            const container = document.getElementById('dynamicFields');
+            
+            container.innerHTML = '';
+            
+            if (!category || !categoryFields[category]) {
+                return;
+            }
+            
+            const fields = categoryFields[category];
+            
+            Object.entries(fields).forEach(([key, field]) => {
+                const fieldDiv = document.createElement('div');
+                fieldDiv.className = 'form-group';
+                
+                // Check if this is a collapsible field
+                if (key === 'condition' || key === 'specs') {
+                    // Create collapsible field
+                    let fieldHTML = `
+                        <div class="collapsible-field" data-field="${key}">
+                            <div class="collapsible-header" onclick="toggleCollapsible('${key}')">
+                                <label>${field.label} <span class="required">*</span></label>
+                                <i class="fa-solid fa-chevron-down" id="${key}-icon"></i>
+                            </div>
+                            <div class="collapsible-content" id="${key}-content" style="display: none;">
+                    `;
+                    
+                    if (field.type === 'radio') {
+                        field.options.forEach(option => {
+                            fieldHTML += `
+                                <label style="display: block; margin-bottom: 10px;">
+                                    <input type="radio" name="${key}" value="${option}" required>
+                                    <span style="margin-left: 8px;">${option}</span>
+                                </label>
+                            `;
+                        });
+                    } else if (field.type === 'spec-group') {
+                        fieldHTML += `
+                            <div class="spec-group">
+                        `;
+                        
+                        Object.entries(field.options).forEach(([specKey, specOptions]) => {
+                            const specLabel = specKey.charAt(0).toUpperCase() + specKey.slice(1);
+                            fieldHTML += `
+                                <div class="spec-item">
+                                    <div class="spec-header" onclick="toggleSpec('${specKey}')">
+                                        <label>${specLabel}</label>
+                                        <i class="fa-solid fa-chevron-down" id="spec-${specKey}-icon"></i>
+                                    </div>
+                                    <div class="spec-content" id="spec-${specKey}-content" style="display: none;">
+                            `;
+                            
+                            specOptions.forEach(option => {
+                                fieldHTML += `
+                                        <label style="display: block; margin-bottom: 8px;">
+                                            <input type="radio" name="specs_${specKey}" value="${option}">
+                                            <span style="margin-left: 8px;">${option}</span>
+                                        </label>
+                                    `;
+                            });
+                            
+                            fieldHTML += `
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        
+                        fieldHTML += `
+                            </div>
+                        `;
+                    }
+                    
+                    fieldHTML += `
+                            </div>
+                        </div>
+                    `;
+                    
+                    fieldDiv.innerHTML = fieldHTML;
+                } else {
+                    // Regular field (non-collapsible)
+                    let fieldHTML = `<label for="${key}">${field.label} <span class="required">*</span></label>`;
+                    
+                    if (field.type === 'select') {
+                        fieldHTML += `<select id="${key}" class="form-select" required>`;
+                        fieldHTML += `<option value="">Select ${field.label}</option>`;
+                        field.options.forEach(option => {
+                            fieldHTML += `<option value="${option}">${option}</option>`;
+                        });
+                        fieldHTML += '</select>';
+                    } else if (field.type === 'radio') {
+                        field.options.forEach(option => {
+                            fieldHTML += `
+                                <label style="display: inline-block; margin-right: 15px; margin-bottom: 10px;">
+                                    <input type="radio" name="${key}" value="${option}" required>
+                                    <span style="margin-left: 5px;">${option}</span>
+                                </label>
+                            `;
+                        });
+                    } else if (field.type === 'text') {
+                        fieldHTML += `<input type="text" id="${key}" class="form-input" placeholder="${field.placeholder}" required>`;
+                    }
+                    
+                    fieldDiv.innerHTML = fieldHTML;
+                }
+                
+                container.appendChild(fieldDiv);
+            });
+        }
+
+        // Toggle collapsible field
+        function toggleCollapsible(fieldKey) {
+            const content = document.getElementById(`${fieldKey}-content`);
+            const icon = document.getElementById(`${fieldKey}-icon`);
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                content.style.display = 'none';
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        }
+
+        // State-City Mapping
+        const stateCityData = {
+            'Maharashtra': ['Mumbai', 'Pune', 'Nagpur', 'Nashik', 'Kolhapur', 'Solapur', 'Aurangabad', 'Amravati', 'Nanded', 'Latur'],
+            'Gujarat': ['Ahmedabad', 'Surat', 'Vadodara', 'Rajkot', 'Gandhinagar', 'Bhavnagar', 'Jamnagar', 'Junagadh', 'Anand', 'Vapi'],
+            'Karnataka': ['Bangalore', 'Mysore', 'Mangalore', 'Hubli', 'Dharwad', 'Belgaum', 'Gulbarga', 'Bellary', 'Bijapur', 'Shimoga'],
+            'Delhi': ['New Delhi', 'Old Delhi', 'Delhi Cantonment'],
+            'Tamil Nadu': ['Chennai', 'Coimbatore', 'Madurai', 'Tiruchirappalli', 'Salem', 'Tirunelveli', 'Erode', 'Vellore', 'Thoothukudi', 'Dindigul'],
+            'Uttar Pradesh': ['Lucknow', 'Kanpur', 'Ghaziabad', 'Agra', 'Varanasi', 'Meerut', 'Allahabad', 'Bareilly', 'Aligarh', 'Moradabad'],
+            'West Bengal': ['Kolkata', 'Howrah', 'Durgapur', 'Siliguri', 'Asansol', 'Raniganj', 'Haldia', 'Kharagpur', 'Burdwan', 'Baharampur'],
+            'Rajasthan': ['Jaipur', 'Jodhpur', 'Udaipur', 'Kota', 'Ajmer', 'Bikaner', 'Alwar', 'Bhilwara', 'Sikar', 'Pali'],
+            'Madhya Pradesh': ['Bhopal', 'Indore', 'Gwalior', 'Jabalpur', 'Ujjain', 'Sagar', 'Dewas', 'Satna', 'Ratlam', 'Rewa'],
+            'Andhra Pradesh': ['Hyderabad', 'Visakhapatnam', 'Vijayawada', 'Warangal', 'Guntur', 'Nellore', 'Kurnool', 'Tirupati', 'Rajahmundry', 'Kakinada'],
+            'Telangana': ['Hyderabad', 'Warangal', 'Nizamabad', 'Karimnagar', 'Khammam', 'Ramagundam', 'Mahbubnagar', 'Nalgonda', 'Adilabad', 'Miryalaguda'],
+            'Kerala': ['Thiruvananthapuram', 'Kochi', 'Kozhikode', 'Thrissur', 'Kollam', 'Palakkad', 'Alappuzha', 'Malappuram', 'Kannur', 'Kasaragod'],
+            'Punjab': ['Chandigarh', 'Ludhiana', 'Amritsar', 'Jalandhar', 'Patiala', 'Bathinda', 'Mohali', 'Pathankot', 'Hoshiarpur', 'Batala'],
+            'Haryana': ['Gurgaon', 'Faridabad', 'Panipat', 'Ambala', 'Karnal', 'Sonipat', 'Rohtak', 'Hisar', 'Yamunanagar', 'Panchkula'],
+            'Bihar': ['Patna', 'Gaya', 'Bhagalpur', 'Muzaffarpur', 'Purnia', 'Darbhanga', 'Bihar Sharif', 'Arrah', 'Begusarai', 'Katihar'],
+            'Odisha': ['Bhubaneswar', 'Cuttack', 'Rourkela', 'Puri', 'Sambalpur', 'Berhampur', 'Balasore', 'Jeypore', 'Rourkela', 'Koraput'],
+            'Jharkhand': ['Ranchi', 'Jamshedpur', 'Dhanbad', 'Bokaro', 'Deoghar', 'Phusro', 'Hazaribagh', 'Giridih', 'Ramgarh', 'Medininagar'],
+            'Chhattisgarh': ['Raipur', 'Bhilai', 'Bilaspur', 'Durg', 'Korba', 'Rajnandgaon', 'Jagdalpur', 'Ambikapur', 'Bhilai', 'Raigarh'],
+            'Assam': ['Guwahati', 'Silchar', 'Dibrugarh', 'Jorhat', 'Nagaon', 'Tezpur', 'Imphal', 'Aizawl', 'Shillong', 'Kohima'],
+            'Uttarakhand': ['Dehradun', 'Haridwar', 'Roorkee', 'Haldwani', 'Rishikesh', 'Kashipur', 'Rudrapur', 'Kashipur', 'Pithoragarh', 'Almora'],
+            'Himachal Pradesh': ['Shimla', 'Solan', 'Dharamshala', 'Mandi', 'Palampur', 'Baddi', 'Kullu', 'Manali', 'Chamba', 'Bilaspur'],
+            'Goa': ['Panaji', 'Margao', 'Vasco da Gama', 'Mapusa', 'Ponda', 'Bicholim', 'Curchorem', 'Sanquelim', 'Cuncolim', 'Quepem'],
+            'Jammu & Kashmir': ['Srinagar', 'Jammu', 'Anantnag', 'Baramulla', 'Sopore', 'Kathua', 'Udhampur', 'Pulwama', 'Ganderbal', 'Kulgam'],
+            'Other': ['Other City']
+        };
+
+        // Update city options based on selected state
+        function updateCityOptions() {
+            const stateSelect = document.getElementById('state');
+            const citySelect = document.getElementById('city');
+            const selectedState = stateSelect.value;
+            
+            // Reset city dropdown
+            citySelect.innerHTML = '<option value="">Select City</option>';
+            citySelect.disabled = !selectedState;
+            
+            if (selectedState && stateCityData[selectedState]) {
+                // Populate city options
+                stateCityData[selectedState].forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+            }
+        }
+
+        // Toggle specification item
+        function toggleSpec(specKey) {
+            const content = document.getElementById(`spec-${specKey}-content`);
+            const icon = document.getElementById(`spec-${specKey}-icon`);
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                content.style.display = 'none';
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        }
+
+        // Image Upload Management
+        let uploadedImages = [];
+        
+        // Initialize drag and drop
+        function initializeDragDrop() {
+            const fileUpload = document.querySelector('.file-upload');
+            const fileInput = document.getElementById('fileInput');
+            
+            // Prevent default drag behaviors
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                fileUpload.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            // Highlight drop area when item is dragged over it
+            ['dragenter', 'dragover'].forEach(eventName => {
+                fileUpload.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                fileUpload.addEventListener(eventName, unhighlight, false);
+            });
+            
+            // Handle dropped files
+            fileUpload.addEventListener('drop', handleDrop, false);
+        }
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        function highlight(e) {
+            e.currentTarget.classList.add('dragover');
+        }
+        
+        function unhighlight(e) {
+            e.currentTarget.classList.remove('dragover');
+        }
+        
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+        
+        function handleFiles(files) {
+            const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            const validFiles = Array.from(files).filter(file => 
+                validImageTypes.includes(file.type)
+            );
+            
+            if (validFiles.length === 0) {
+                window.reversify.showNotification('Please select only image files (JPG, JPEG, PNG, WEBP)', 'error');
+                return;
+            }
+            
+            if (validFiles.length !== files.length) {
+                window.reversify.showNotification('Some files were skipped. Only image files are allowed.', 'warning');
+            }
+            
+            console.log('Processing image files:', validFiles);
+            
+            validFiles.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageData = {
+                        name: file.name,
+                        type: file.type,
+                        size: file.size,
+                        dataUrl: e.target.result,
+                        timestamp: Date.now()
+                    };
+                    
+                    uploadedImages.push(imageData);
+                    console.log('Image processed:', imageData);
+                    displayImagePreview(imageData);
+                };
+                reader.readAsDataURL(file);
+            });
+            
+            window.reversify.showNotification(`${validFiles.length} image(s) uploaded successfully`, 'success');
+        }
+        
+        function displayImagePreview(imageData) {
+            const container = document.getElementById('imagePreviewContainer');
+            const grid = document.getElementById('imagePreviewGrid');
+            
+            // Show container if hidden
+            container.style.display = 'block';
+            
+            // Create preview element
+            const previewDiv = document.createElement('div');
+            previewDiv.className = 'image-preview';
+            previewDiv.innerHTML = `
+                <img src="${imageData.dataUrl}" alt="${imageData.name}">
+                <button class="remove-btn" onclick="removeImage(${imageData.timestamp})" type="button">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            `;
+            
+            grid.appendChild(previewDiv);
+        }
+        
+        function removeImage(timestamp) {
+            // Remove from array
+            uploadedImages = uploadedImages.filter(img => img.timestamp !== timestamp);
+            
+            // Remove from DOM
+            const grid = document.getElementById('imagePreviewGrid');
+            const previews = grid.querySelectorAll('.image-preview');
+            
+            previews.forEach(preview => {
+                const removeBtn = preview.querySelector('.remove-btn');
+                if (removeBtn && removeBtn.getAttribute('onclick').includes(timestamp)) {
+                    preview.remove();
+                }
+            });
+            
+            // Hide container if no images
+            if (uploadedImages.length === 0) {
+                document.getElementById('imagePreviewContainer').style.display = 'none';
+            }
+            
+            console.log('Image removed, remaining images:', uploadedImages.length);
+        }
+        
+        // Initialize drag and drop
+        initializeDragDrop();
+        
+        // File input change handler
+        document.getElementById('fileInput').addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        // Form submission
+        document.getElementById('demandForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const user = JSON.parse(localStorage.getItem('user'));
+            const category = document.getElementById('category').value;
+            
+            // Collect dynamic field data
+            const dynamicData = {};
+            if (category && categoryFields[category]) {
+                const fields = categoryFields[category];
+                
+                Object.entries(fields).forEach(([key, field]) => {
+                    if (field.type === 'select') {
+                        const element = document.getElementById(key);
+                        if (element && element.value) {
+                            dynamicData[key] = element.value;
+                        }
+                    } else if (field.type === 'radio') {
+                        const selected = document.querySelector(`input[name="${key}"]:checked`);
+                        if (selected) {
+                            dynamicData[key] = selected.value;
+                        }
+                    } else if (field.type === 'multi-select') {
+                        const selected = document.querySelectorAll(`input[name="${key}"]:checked`);
+                        if (selected.length > 0) {
+                            dynamicData[key] = Array.from(selected).map(el => el.value);
+                        }
+                    } else if (field.type === 'spec-group') {
+                        // Collect all specification data
+                        const specs = {};
+                        Object.keys(field.options).forEach(specKey => {
+                            const selected = document.querySelector(`input[name="specs_${specKey}"]:checked`);
+                            if (selected) {
+                                specs[specKey] = selected.value;
+                            }
+                        });
+                        if (Object.keys(specs).length > 0) {
+                            dynamicData[key] = specs;
+                        }
+                    } else if (field.type === 'text') {
+                        const element = document.getElementById(key);
+                        if (element && element.value) {
+                            dynamicData[key] = element.value;
+                        }
+                    }
+                });
+            }
+            
+            const formData = {
+                title: document.getElementById('productName').value, // Use productName as main title
+                productName: document.getElementById('productName').value, // Also store as productName
+                category: category,
+                dynamicFields: dynamicData,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                timeline: document.getElementById('timeline').value,
+                targetPrice: document.getElementById('targetPrice').value,
+                maxBudget: document.getElementById('maxBudget').value,
+                createdAt: new Date().toISOString(),
+                id: Date.now(),
+                location: `${document.getElementById('city').value}, ${document.getElementById('state').value}`,
+                urgent: document.getElementById('timeline').value === 'urgent',
+                bids: 0,
+                avatars: [],
+                offers: [],
+                buyerId: user ? user.id : null,
+                buyerName: user ? `${user.firstName} ${user.lastName}` : null, // Add buyer name
+                images: uploadedImages // Add uploaded images to the post
+            };
+            
+            console.log('Smart form submitted with product name and images:', formData);
+            console.log('Product Name:', formData.productName);
+            console.log('Dynamic Fields:', formData.dynamicFields);
+            console.log('Uploaded images count:', uploadedImages.length);
+            console.log('Buyer ID:', formData.buyerId);
+            console.log('Buyer Name:', formData.buyerName);
+            
+            // Save to localStorage for immediate display
+            let posts = JSON.parse(localStorage.getItem('posts')) || [];
+            posts.push(formData);
+            localStorage.setItem('posts', JSON.stringify(posts));
+            console.log('Saved posts:', posts);
+            
+            // Also try to save to backend API
+            const token = localStorage.getItem('token');
+            if (token) {
+                try {
+                    const response = await fetch('http://localhost:5000/api/v1/demands', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    if (response.ok) {
+                        console.log('Post saved to backend successfully');
+                    } else {
+                        console.log('Backend save failed, using localStorage only');
+                    }
+                } catch (error) {
+                    console.log('API error, using localStorage only:', error);
+                }
+            }
+            
+            window.reversify.showNotification('Demand posted successfully! Sellers are being notified.', 'success');
+            
+            // Refresh demands on main page after posting
+            if (window.refreshDemands) {
+                await window.refreshDemands();
+            }
+            
+            setTimeout(() => {
+                window.location.href = 'index.html#marketplace';
+            }, 2000);
+        });
+    </script>
+    <script src="js/app.js"></script>
+</body>
+</html>

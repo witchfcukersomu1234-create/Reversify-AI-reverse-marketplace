@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test - Reversify</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Reversify API Test</h1>
+    <button onclick="testAPI()">Test Demands API</button>
+    <div id="result"></div>
+
+    <script>
+        const CONFIG = {
+            API_BASE: window.location.protocol === 'file:' 
+                ? 'http://localhost:5000/api/v1'
+                : `${window.location.protocol}//${window.location.hostname}:5000/api/v1`
+        };
+
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>Testing API...</p>';
+
+            try {
+                console.log('Testing API at:', CONFIG.API_BASE);
+                const response = await fetch(`${CONFIG.API_BASE}/demands`);
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <h2 class="success">✅ API Success!</h2>
+                        <p>Found ${data.data.demands.length} demands</p>
+                        <h3>Sample Demand:</h3>
+                        <pre>${JSON.stringify(data.data.demands[0], null, 2)}</pre>
+                        <h3>All Demands:</h3>
+                        <pre>${JSON.stringify(data.data.demands, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<h2 class="error">❌ API Error: ${data.message}</h2>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<h2 class="error">❌ Network Error: ${error.message}</h2>`;
+                console.error('API Test Error:', error);
+            }
+        }
+
+        // Auto-test on page load
+        window.onload = () => testAPI();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demand Details | Reversify</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Role-Based UI Script -->
+    <script src="js/role-based-ui.js"></script>
+    
+    <style>
+        .details-page {
+            min-height: 100vh;
+            padding: 120px 5% 80px;
+        }
+        
+        .details-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 40px;
+        }
+        
+        .details-main {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .details-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            padding: 40px;
+        }
+        
+        .demand-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .demand-title-section h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+        
+        .demand-meta-line {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        
+        .meta-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .urgent-badge {
+            background: linear-gradient(135deg, rgba(255, 61, 113, 0.2), rgba(255, 94, 0, 0.2));
+            color: var(--danger);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--danger);
+            animation: pulse-tag 2s infinite;
+        }
+        
+        .section-heading {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .description-text {
+            color: var(--text-main);
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .info-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .info-value {
+            color: var(--text-main);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .offers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .offer-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 25px;
+            transition: all 0.3s var(--transition-smooth);
+        }
+        
+        .offer-card:hover {
+            transform: translateX(8px);
+            border-color: var(--primary);
+        }
+        
+        .offer-card.best {
+            border: 2px solid var(--success);
+            background: linear-gradient(135deg, rgba(0, 230, 118, 0.05), rgba(0, 210, 255, 0.05));
+        }
+        
+        .offer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .seller-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .seller-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+        }
+        
+        .seller-details h4 {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .seller-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--warning);
+            font-size: 0.9rem;
+        }
+        
+        .offer-price {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--success);
+        }
+        
+        .offer-details {
+            margin: 15px 0;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        
+        .offer-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .best-offer-badge {
+            background: linear-gradient(135deg, var(--success), var(--accent));
+            color: white;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .price-card {
+            background: linear-gradient(135deg, rgba(255, 94, 0, 0.1), rgba(0, 210, 255, 0.1));
+            border: 2px solid var(--primary);
+            border-radius: 24px;
+            padding: 35px;
+            text-align: center;
+        }
+        
+        .price-label {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .price-amount {
+            font-family: var(--font-heading);
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+        
+        .ai-price-oracle {
+            background: var(--bg-card);
+            border: 1px solid var(--accent);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .ai-price-oracle h4 {
+            color: var(--accent);
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .ai-price-oracle p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .action-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            padding: 30px;
+        }
+        
+        .action-card h3 {
+            font-family: var(--font-heading);
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        @media (max-width: 1024px) {
+            .details-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="fa-solid fa-sun sun-icon"></i>
+        <i class="fa-solid fa-moon moon-icon"></i>
+    </button>
+
+    <!-- Background -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- NAVBAR -->
+    <header class="navbar glass">
+        <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+            <div class="logo-icon">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+            </div>
+            <span class="logo-text">Reversify</span>
+        </div>
+        
+        <nav class="nav-links">
+            <a href="index.html#marketplace" class="nav-link">Marketplace</a>
+            <a href="post-demand.html" class="nav-link">Post Demand</a>
+            <a href="seller-dashboard.html" class="nav-link">For Sellers</a>
+        </nav>
+        
+        <div class="nav-actions">
+            <button class="btn btn-ghost" onclick="window.location.href='profile.html'">
+                <i class="fa-regular fa-user"></i> Profile
+            </button>
+        </div>
+    </header>
+
+    <div class="details-page">
+        <div class="details-container">
+            <!-- Main Content -->
+            <div class="details-main">
+                <!-- Header Card -->
+                <div class="details-card">
+                    <div class="demand-header">
+                        <div class="demand-title-section">
+                            <h1 class="demand-title">Loading...</h1>
+                            <div class="demand-meta-line">
+                                <span class="meta-tag">
+                                    <i class="fa-solid fa-clock"></i> <span class="timeline-text">Loading...</span>
+                                </span>
+                                <span class="meta-tag">
+                                    <i class="fa-solid fa-location-dot"></i> <span class="location-text">Loading...</span>
+                                </span>
+                                <span class="meta-tag">
+                                    <i class="fa-solid fa-tag"></i> <span class="category-text">Loading...</span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="price-section">
+                            <div class="target-price">Loading...</div>
+                            <div class="price-label">Target Price</div>
+                        </div>
+                    </div>
+                    
+                    <div class="demand-description">
+                        Loading description...
+                    </div>
+                </div>
+
+                <!-- Bids Section -->
+                <div class="details-card">
+                    <h3>
+                        <i class="fa-solid fa-gavel"></i> Seller Bids
+                    </h3>
+                    <div class="bids-container">
+                        <!-- Bids will be loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Seller Bid Section (only visible to sellers) -->
+                <div class="details-card seller-bid-section" style="display: none;">
+                    <h3>
+                        <i class="fa-solid fa-hand-holding-dollar"></i> Place Your Offer
+                    </h3>
+                    <div class="bid-form">
+                        <div class="form-group">
+                            <label for="bidAmount">Your Offer Amount (₹)</label>
+                            <input type="number" id="bidAmount" class="form-input" placeholder="Enter your bid" min="1">
+                        </div>
+                        <button type="button" id="placeBidBtn" class="place-bid-btn" class="btn btn-primary btn-large">
+                            <i class="fa-solid fa-paper-plane"></i> Place Bid
+                        </button>
+                    </div>
+                </div>
+                                </span>
+                                <span class="meta-tag">
+                                    <i class="fa-solid fa-tag"></i> Electronics
+                                </span>
+                            </div>
+                        </div>
+                        <span class="urgent-badge">
+                            <i class="fa-solid fa-fire"></i> URGENT
+                        </span>
+                    </div>
+
+                    <h3 class="section-heading">
+                        <i class="fa-solid fa-align-left"></i> Description
+                    </h3>
+                    <p class="description-text" id="postDescription">
+                        Loading description...
+                    </p>
+
+                    <!-- Specifications Section -->
+                    <h3 class="section-heading" id="specificationsSection" style="display: none;">
+                        <i class="fa-solid fa-cogs"></i> Specifications
+                    </h3>
+                    <div id="specificationsList" style="display: none; margin-bottom: 30px;"></div>
+
+                    <!-- Images Section -->
+                    <h3 class="section-heading" id="imagesSection" style="display: none;">
+                        <i class="fa-solid fa-images"></i> Reference Images
+                    </h3>
+                    <div id="imagesGrid" style="display: none; margin-bottom: 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;"></div>
+
+                    <hr style="border: none; border-top: 1px solid var(--border-light); margin: 30px 0;">
+
+                    <h3 class="section-heading">
+                        <i class="fa-solid fa-info-circle"></i> Demand Details
+                    </h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Timeline</span>
+                            <span class="info-value" id="postTimeline">Loading...</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Category</span>
+                            <span class="info-value" id="postCategory">Loading...</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Max Budget</span>
+                            <span class="info-value" id="postMaxBudget">Loading...</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Posted</span>
+                            <span class="info-value" id="postCreatedAt">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bids Section -->
+                <div class="details-card">
+                    <h3 class="section-heading">
+                        <i class="fa-solid fa-gavel"></i> Seller Bids
+                    </h3>
+                    <div class="bids-container">
+                        <!-- Bids will be loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Seller Bid Section (only visible to sellers) -->
+                <div class="details-card seller-bid-section" style="display: none;">
+                    <h3>
+                        <i class="fa-solid fa-hand-holding-dollar"></i> Place Your Offer
+                    </h3>
+                    <div class="bid-form">
+                        <div class="form-group">
+                            <label for="bidAmount">Your Offer Amount (₹)</label>
+                            <input type="number" id="bidAmount" class="form-input" placeholder="Enter your bid" min="1">
+                        </div>
+                        <button type="button" id="placeBidBtn" class="place-bid-btn" class="btn btn-primary btn-large">
+                            <i class="fa-solid fa-paper-plane"></i> Place Bid
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Price Card -->
+                <div class="price-card">
+                    <div class="price-label">Target Price</div>
+                    <div class="price-amount" id="sidebarPrice">Loading...</div>
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">
+                        <i class="fa-solid fa-chart-line"></i> Market price will be calculated
+                    </p>
+                    </p>
+
+                    <div class="ai-price-oracle">
+                        <h4>
+                            <i class="fa-solid fa-robot"></i> AI Price Oracle
+                        </h4>
+                        <p>Fair market range: ₹82,000 - ₹88,000 based on 127 recent transactions</p>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="action-card">
+                    <h3>Quick Actions</h3>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary btn-large" style="width: 100%;">
+                            <i class="fa-solid fa-edit"></i> Edit Demand
+                        </button>
+                        <button class="btn btn-ghost btn-large" style="width: 100%;">
+                            <i class="fa-solid fa-share"></i> Share
+                        </button>
+                        <button class="btn btn-ghost btn-large" style="width: 100%;">
+                            <i class="fa-solid fa-flag"></i> Report Issue
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="action-card">
+                    <h3>Activity Stats</h3>
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: var(--text-muted);">Views</span>
+                                <strong>247</strong>
+                            </div>
+                            <div style="height: 6px; background: var(--bg-elevated); border-radius: 3px; overflow: hidden;">
+                                <div style="width: 70%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: var(--text-muted);">Interested Sellers</span>
+                                <strong>12</strong>
+                            </div>
+                            <div style="height: 6px; background: var(--bg-elevated); border-radius: 3px; overflow: hidden;">
+                                <div style="width: 45%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: var(--text-muted);">Active Offers</span>
+                                <strong>5</strong>
+                            </div>
+                            <div style="height: 6px; background: var(--bg-elevated); border-radius: 3px; overflow: hidden;">
+                                <div style="width: 60%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                <!-- ==============================
+                     AI PRICE INTELLIGENCE
+                     ============================== -->
+                <div class="ai-price-panel" id="ai-price-panel">
+                    <div class="ai-price-panel-header">
+                        <div class="ai-orb"><i class="fa-solid fa-microchip-ai"></i></div>
+                        <div>
+                            <h3>AI Price Intelligence</h3>
+                            <span class="ai-tag">Powered by Claude</span>
+                        </div>
+                    </div>
+                    <div class="ai-typing">
+                        <div class="typing-dots"><span></span><span></span><span></span></div>
+                        <span>Analyzing market data&hellip;</span>
+                    </div>
+                    <div class="skeleton" style="height:100px;margin-bottom:12px"></div>
+                    <div class="skeleton" style="height:60px;margin-bottom:12px"></div>
+                    <div class="skeleton" style="height:80px"></div>
+                </div>
+
+                <!-- Chat with Seller -->
+                <div class="details-card" style="padding:24px;text-align:center;border:1px solid rgba(0,230,118,.2);background:linear-gradient(135deg,rgba(0,230,118,.04),rgba(0,210,255,.04))">
+                    <div style="width:60px;height:60px;background:linear-gradient(135deg,var(--success),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;color:#fff">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <h3 style="font-family:var(--font-heading);font-size:1.2rem;margin-bottom:8px">Talk to Sellers</h3>
+                    <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:20px">5 sellers are ready to chat about this demand right now.</p>
+                    <button class="btn btn-glow" style="width:100%" onclick="window.location.href='chat.html'">
+                        <i class="fa-solid fa-message"></i> Open Chat
+                    </button>
+                </div>
+
+    </div>
+
+    <script>
+        // Get post ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const postId = urlParams.get('id');
+        console.log('Viewing post:', postId);
+
+        // Display specifications
+        function displaySpecifications(dynamicFields) {
+            const specsSection = document.getElementById('specificationsSection');
+            const specsList = document.getElementById('specificationsList');
+            
+            if (!dynamicFields || Object.keys(dynamicFields).length === 0) {
+                specsSection.style.display = 'none';
+                specsList.style.display = 'none';
+                return;
+            }
+            
+            console.log('Rendering specifications:', dynamicFields);
+            
+            let specsHTML = '<div class="specifications-grid" style="display: grid; gap: 15px;">';
+            
+            // Handle different field types
+            Object.entries(dynamicFields).forEach(([key, value]) => {
+                if (key === 'specs' && typeof value === 'object') {
+                    // Handle specs object (storage, ram, color, etc.)
+                    specsHTML += '<div class="spec-group"><h4 style="color: var(--primary); margin-bottom: 10px;">Specifications:</h4>';
+                    Object.entries(value).forEach(([specKey, specValue]) => {
+                        const label = specKey.charAt(0).toUpperCase() + specKey.slice(1).replace(/([A-Z])/g, ' $1');
+                        specsHTML += `
+                            <div class="spec-item" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-light);">
+                                <span style="color: var(--text-muted);">${label}:</span>
+                                <span style="font-weight: 600; color: var(--text-main);">${specValue}</span>
+                            </div>
+                        `;
+                    });
+                    specsHTML += '</div>';
+                } else if (value && typeof value === 'string') {
+                    // Handle simple string fields
+                    const label = key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
+                    specsHTML += `
+                        <div class="spec-item" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-light);">
+                            <span style="color: var(--text-muted);">${label}:</span>
+                            <span style="font-weight: 600; color: var(--text-main);">${value}</span>
+                        </div>
+                    `;
+                }
+            });
+            
+            specsHTML += '</div>';
+            specsList.innerHTML = specsHTML;
+            specsSection.style.display = 'block';
+            specsList.style.display = 'block';
+            
+            console.log('Specifications displayed successfully');
+        }
+        
+        // Display images
+        function displayImages(images) {
+            const imagesSection = document.getElementById('imagesSection');
+            const imagesGrid = document.getElementById('imagesGrid');
+            
+            if (!images || images.length === 0) {
+                imagesSection.style.display = 'none';
+                imagesGrid.style.display = 'none';
+                return;
+            }
+            
+            console.log('Rendering images:', images.length, 'images');
+            
+            let imagesHTML = '';
+            
+            images.forEach((image, index) => {
+                console.log('Processing image', index + 1, ':', image.name);
+                
+                imagesHTML += `
+                    <div class="image-container" style="border-radius: 12px; overflow: hidden; border: 1px solid var(--border-light); background: var(--bg-card);">
+                        <img src="${image.dataUrl}" alt="${image.name || 'Reference image'}" 
+                             style="width: 100%; height: 200px; object-fit: cover; display: block;"
+                             onerror="console.error('Image failed to load:', '${image.name}'); this.style.display='none';">
+                        <div style="padding: 10px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+                            ${image.name || `Image ${index + 1}`}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            imagesGrid.innerHTML = imagesHTML;
+            imagesSection.style.display = 'block';
+            imagesGrid.style.display = 'grid';
+            
+            console.log('Images displayed successfully');
+        }
+
+        // Load post data
+        function loadPostDetails() {
+            const posts = JSON.parse(localStorage.getItem('posts')) || [];
+            const selectedPostId = localStorage.getItem('selectedPostId');
+            const urlPostId = postId; // Use postId from URL parameter
+            
+            console.log('All posts:', posts);
+            console.log('Selected post ID from localStorage:', selectedPostId);
+            console.log('Post ID from URL:', urlPostId);
+            
+            // Use URL post ID as primary, fallback to localStorage
+            const finalPostId = urlPostId || selectedPostId;
+            console.log('Final post ID to use:', finalPostId);
+            
+            const post = posts.find(p => String(p.id) === String(finalPostId));
+            
+            console.log('Selected post:', post);
+            console.log('Post description:', post ? post.description : 'No post found');
+            
+            if (!post) {
+                document.querySelector('.details-container').innerHTML = `
+                    <div style="text-align: center; padding: 60px;">
+                        <i class="fa-solid fa-exclamation-triangle" style="font-size: 4rem; color: var(--warning); margin-bottom: 20px;"></i>
+                        <h2>Post Not Found</h2>
+                        <p>The post you're looking for doesn't exist.</p>
+                        <button class="btn btn-primary" onclick="window.location.href='index.html#marketplace'">
+                            Back to Marketplace
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Update page title
+            document.title = `${post.title} | Reversify`;
+
+            // Fill post details with REAL data only
+            document.querySelector('.demand-title').textContent = post.productName || post.title || 'No title';
+            
+            console.log('=== LOADING COMPLETE POST DATA ===');
+            console.log('Post object:', post);
+            console.log('Product Name:', post.productName);
+            console.log('Category:', post.category);
+            console.log('Dynamic Fields:', post.dynamicFields);
+            console.log('Images:', post.images);
+            
+            // Update description (use productName as description if no description exists)
+            const descElement1 = document.querySelector('#postDescription');
+            const descElement2 = document.querySelector('.demand-description');
+            
+            const descriptionText = post.productName || post.description || 'No description provided';
+            console.log('Setting description text:', descriptionText);
+            
+            if (descElement1) {
+                descElement1.textContent = descriptionText;
+            }
+            
+            if (descElement2) {
+                descElement2.textContent = descriptionText;
+            }
+            
+            // Display specifications if they exist
+            if (post.dynamicFields && Object.keys(post.dynamicFields).length > 0) {
+                console.log('Displaying specifications:', post.dynamicFields);
+                displaySpecifications(post.dynamicFields);
+            }
+            
+            // Display images if they exist
+            if (post.images && post.images.length > 0) {
+                console.log('Displaying images:', post.images.length, 'images');
+                displayImages(post.images);
+            }
+            
+            document.querySelector('.target-price').textContent = `₹${parseInt(post.targetPrice || 0).toLocaleString('en-IN')}`;
+            document.querySelector('.location-text').textContent = post.location || 'No location';
+            document.querySelector('.category-text').textContent = post.category || 'No category';
+            document.querySelector('.timeline-text').textContent = post.timeline || 'No timeline specified';
+            
+            // Update sidebar price
+            document.querySelector('#sidebarPrice').textContent = `₹${parseInt(post.targetPrice || 0).toLocaleString('en-IN')}`;
+            
+            // Update additional details
+            document.querySelector('#postTimeline').textContent = post.timeline || 'Not specified';
+            document.querySelector('#postCategory').textContent = post.category || 'Not specified';
+            document.querySelector('#postMaxBudget').textContent = post.maxBudget ? `₹${parseInt(post.maxBudget).toLocaleString('en-IN')}` : 'Not specified';
+            
+            // Format created date
+            const createdDate = post.createdAt ? new Date(post.createdAt).toLocaleDateString('en-IN', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }) : 'Unknown';
+            document.querySelector('#postCreatedAt').textContent = createdDate;
+
+            // Update bids section
+            updateBidsSection(post);
+
+            // Show/hide seller bid button based on role
+            const userRole = localStorage.getItem('userRole');
+            const bidSection = document.querySelector('.seller-bid-section');
+            
+            if (userRole === 'seller') {
+                bidSection.style.display = 'block';
+            } else {
+                bidSection.style.display = 'none';
+            }
+            
+            console.log('Post details loaded successfully');
+        }
+
+        // Update bids display
+        function updateBidsSection(post) {
+            const bidsContainer = document.querySelector('.bids-container');
+            const offers = post.offers || [];
+            const currentUser = JSON.parse(localStorage.getItem('user'));
+            const userRole = currentUser ? currentUser.role : null;
+            
+            console.log('=== UPDATE BIDS SECTION ===');
+            console.log('Post ID:', post.id);
+            console.log('All offers:', offers);
+            console.log('Current User:', currentUser);
+            console.log('User Role:', userRole);
+            console.log('Complete post object:', post);
+            console.log('Post buyerName:', post.buyerName);
+            console.log('Post buyerId:', post.buyerId);
+            
+            // Filter offers based on user role
+            let filteredOffers = offers;
+            if (userRole === 'seller') {
+                // Seller should only see his own offers
+                filteredOffers = offers.filter(offer => {
+                    const isOwnOffer = offer.sellerId === currentUser.id;
+                    console.log('Offer:', offer.sellerName, 'Own Offer:', isOwnOffer);
+                    return isOwnOffer;
+                });
+                console.log('Filtered offers for seller:', filteredOffers);
+            }
+            
+            if (filteredOffers.length === 0) {
+                bidsContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                        <i class="fa-solid fa-gavel" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                        <p>${userRole === 'seller' ? 'You have not placed an offer yet.' : 'No offers yet. Be the first to make an offer!'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            console.log('Rendering filtered offers:', filteredOffers.length);
+            
+            // Display filtered offers with role-appropriate CTA
+            bidsContainer.innerHTML = filteredOffers.map((offer, index) => {
+                // Determine CTA text based on user role
+                let ctaText;
+                if (userRole === 'seller') {
+                    // Seller sees buyer name in CTA - get real buyer name from post
+                    const buyerName = post.buyerName || (post.buyerId ? 'Buyer' : 'Buyer');
+                    ctaText = `Chat with ${buyerName}`;
+                } else {
+                    // Buyer sees seller name in CTA
+                    ctaText = `Chat with ${offer.sellerName}`;
+                }
+                
+                console.log('CTA Text for', userRole, ':', ctaText);
+                console.log('Post buyer name:', post.buyerName);
+                console.log('Post buyer ID:', post.buyerId);
+                
+                return `
+                    <div class="offer-card glass" onclick="openChatWithSeller(${JSON.stringify(offer).replace(/"/g, '&quot;')}, '${post.id}')" style="cursor: pointer;">
+                        <div class="offer-header">
+                            <div class="seller-info">
+                                <div class="seller-avatar" style="background: linear-gradient(135deg, var(--primary), var(--accent));">
+                                    ${offer.sellerName.charAt(0)}
+                                </div>
+                                <div class="seller-details">
+                                    <h4>${offer.sellerName}</h4>
+                                    <div class="seller-rating">
+                                        <i class="fa-solid fa-star"></i> ${offer.sellerRating} (Excellent)
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="offer-price-section">
+                                <div class="offer-price">₹${parseInt(offer.bidAmount).toLocaleString('en-IN')}</div>
+                            </div>
+                        </div>
+                        <div class="offer-details">
+                            <div class="offer-meta">
+                                <span><i class="fa-solid fa-clock"></i> Delivery: ${offer.deliveryTime}</span>
+                                <span><i class="fa-solid fa-calendar"></i> ${new Date(offer.createdAt).toLocaleDateString('en-IN')}</span>
+                            </div>
+                            ${offer.message ? `<p class="offer-message"><strong>Message:</strong> ${offer.message}</p>` : ''}
+                        </div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border-light);">
+                            <div style="display: flex; align-items: center; gap: 8px; color: var(--primary); font-size: 0.9rem;">
+                                <i class="fa-solid fa-comments"></i>
+                                <span>${ctaText}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Handle bid submission
+        function handleBid() {
+            console.log('=== handleBid function started ===');
+            
+            try {
+                const user = JSON.parse(localStorage.getItem('user'));
+                console.log('User from localStorage:', user);
+                
+                if (!user) {
+                    console.log('No user found, redirecting to login');
+                    alert('Please login to place an offer');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                // Get postId from URL parameter
+                const urlParams = new URLSearchParams(window.location.search);
+                const postId = urlParams.get('id');
+                
+                console.log('Current postId from URL:', postId);
+                
+                if (!postId) {
+                    console.error('No post ID found in URL');
+                    alert('Error: No post ID found');
+                    return;
+                }
+
+                const bidAmountInput = document.getElementById('bidAmount');
+                const deliveryTimeInput = document.getElementById('deliveryTime');
+                const offerMessageInput = document.getElementById('offerMessage');
+                
+                console.log('Input elements found:', {
+                    bidAmount: !!bidAmountInput,
+                    deliveryTime: !!deliveryTimeInput,
+                    offerMessage: !!offerMessageInput
+                });
+                
+                const bidAmount = bidAmountInput ? bidAmountInput.value : '';
+                const deliveryTime = deliveryTimeInput ? deliveryTimeInput.value : '';
+                const offerMessage = offerMessageInput ? offerMessageInput.value : '';
+                
+                console.log('Form inputs retrieved:', { 
+                    bidAmount: bidAmount || 'EMPTY', 
+                    deliveryTime: deliveryTime || 'EMPTY', 
+                    offerMessage: offerMessage || 'EMPTY' 
+                });
+                
+                if (!bidAmount || bidAmount <= 0) {
+                    console.log('Invalid bid amount:', bidAmount);
+                    alert('Please enter a valid offer amount');
+                    return;
+                }
+
+                const posts = JSON.parse(localStorage.getItem('posts')) || [];
+                console.log('Posts from localStorage:', posts.length, 'posts found');
+                
+                if (posts.length === 0) {
+                    console.error('No posts found in localStorage');
+                    alert('Error: No posts available');
+                    return;
+                }
+                
+                const postIndex = posts.findIndex(p => p.id == postId);
+                console.log('Post index found:', postIndex);
+                
+                if (postIndex === -1) {
+                    console.log('Post not found for ID:', postId);
+                    console.log('Available post IDs:', posts.map(p => p.id));
+                    alert('Post not found');
+                    return;
+                }
+
+                const post = posts[postIndex];
+                console.log('Selected post:', post);
+
+                // Create simple offer object
+                const newOffer = {
+                    id: Date.now(),
+                    postId: parseInt(postId),
+                    sellerId: user.id,
+                    sellerName: `${user.firstName} ${user.lastName}`,
+                    bidAmount: parseFloat(bidAmount),
+                    message: offerMessage || '',
+                    deliveryTime: deliveryTime || 'Not specified',
+                    sellerRating: 4.5,
+                    createdAt: new Date().toISOString()
+                };
+
+                console.log('New offer object created:', newOffer);
+
+                // Add offer to post
+                if (!posts[postIndex].offers) {
+                    posts[postIndex].offers = [];
+                }
+                posts[postIndex].offers.push(newOffer);
+                
+                console.log('Updated post offers:', posts[postIndex].offers);
+                
+                // Save to localStorage
+                localStorage.setItem('posts', JSON.stringify(posts));
+                console.log('Posts saved to localStorage');
+                
+                // Verify save
+                const savedPosts = JSON.parse(localStorage.getItem('posts')) || [];
+                const savedPost = savedPosts.find(p => p.id == postId);
+                console.log('Verification - saved post offers:', savedPost ? savedPost.offers : 'Post not found');
+                
+                console.log('=== handleBid function completed successfully ===');
+
+                // Clear form
+                if (bidAmountInput) bidAmountInput.value = '';
+                if (deliveryTimeInput) deliveryTimeInput.value = '';
+                if (offerMessageInput) offerMessageInput.value = '';
+                
+                // Refresh offers display
+                updateBidsSection(posts[postIndex]);
+                
+                // Show success message
+                alert('Offer placed successfully!');
+                
+            } catch (error) {
+                console.error('Error in handleBid:', error);
+                alert('Error placing offer: ' + error.message);
+            }
+        }
+
+        // Open chat with specific seller
+        function openChatWithSeller(bid, postId) {
+            console.log('=== OPENING CHAT WITH SELLER ===');
+            console.log('Clicked bid:', bid);
+            console.log('Post ID:', postId);
+            
+            if (!bid || !postId) {
+                console.error('Invalid chat session: Missing bid or post information');
+                alert('Invalid chat session: Missing bid or post information');
+                return;
+            }
+            
+            // Get current user to validate access
+            const currentUser = JSON.parse(localStorage.getItem('user'));
+            if (!currentUser) {
+                console.error('User not logged in');
+                alert('Please login to start a chat');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            console.log('Current User:', currentUser);
+            console.log('User Role:', currentUser.role);
+            
+            // Get the post to extract buyer information
+            const posts = JSON.parse(localStorage.getItem('posts')) || [];
+            const post = posts.find(p => p.id == postId);
+            
+            console.log('Found post:', post);
+            console.log('Post buyer ID:', post?.buyerId);
+            console.log('Post buyer name:', post?.buyerName);
+            
+            // Extract seller info from bid
+            const sellerId = bid.sellerId;
+            const sellerName = bid.sellerName;
+            
+            console.log('Extracted Seller ID:', sellerId);
+            console.log('Extracted Seller Name:', sellerName);
+            
+            // Generate unique chat ID
+            const chatId = `${postId}_${post.buyerId}_${sellerId}`;
+            console.log('Generated Chat ID:', chatId);
+            
+            // Save chat context to localStorage with both buyer and seller info
+            const chatContext = {
+                postId: postId,
+                buyerId: post.buyerId,
+                buyerName: post.buyerName, // Use buyer name from post
+                sellerId: sellerId,
+                sellerName: sellerName,
+                chatId: chatId,
+                bidAmount: bid.bidAmount
+            };
+            
+            localStorage.setItem('chatContext', JSON.stringify(chatContext));
+            console.log('Chat context saved with buyer and seller info:', chatContext);
+            
+            // Navigate to chat page with parameters
+            const chatUrl = `chat.html?receiverId=${sellerId}&demandId=${postId}`;
+            console.log('Navigating to:', chatUrl);
+            window.location.href = chatUrl;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('=== DOM Content Loaded ===');
+            loadPostDetails();
+            
+            // Wait a bit for dynamic content to load
+            setTimeout(() => {
+                console.log('=== Setting up Place Bid button listeners ===');
+                
+                // Add bid button event listeners with debugging (use class to avoid duplicate ID issues)
+                const bidBtns = document.querySelectorAll('.place-bid-btn');
+                console.log('Place Bid buttons found:', bidBtns.length);
+                
+                bidBtns.forEach((btn, index) => {
+                    console.log(`Button ${index}:`, btn);
+                    console.log(`Button ${index} visible:`, window.getComputedStyle(btn).display !== 'none');
+                    console.log(`Button ${index} enabled:`, !btn.disabled);
+                    
+                    // Remove existing listeners to avoid duplicates
+                    btn.removeEventListener('click', handleBid);
+                    
+                    // Add new listener
+                    btn.addEventListener('click', (e) => {
+                        console.log('=== PLACE Bid BUTTON CLICKED ===');
+                        console.log('Clicked button:', btn);
+                        console.log('Click event:', e);
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleBid();
+                    });
+                    
+                    console.log(`Click listener added to button ${index}`);
+                });
+                
+                // Fallback: also try by ID for backward compatibility
+                const bidBtn = document.getElementById('placeBidBtn');
+                if (bidBtn && !bidBtn.classList.contains('place-bid-btn')) {
+                    console.log('Found button by ID, adding listener');
+                    bidBtn.classList.add('place-bid-btn');
+                    bidBtn.addEventListener('click', (e) => {
+                        console.log('=== PLACE Bid BUTTON CLICKED (by ID) ===');
+                        console.log('Clicked button (by ID):', bidBtn);
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleBid();
+                    });
+                }
+                
+                // Also add inline onclick as backup
+                bidBtns.forEach(btn => {
+                    btn.setAttribute('onclick', 'console.log("Inline click triggered!"); handleBid();');
+                });
+                
+                console.log('=== Place Bid button setup complete ===');
+            }, 500);
+        });
+    </script>
+    <script src="js/app.js"></script>
+</body>
+</html>

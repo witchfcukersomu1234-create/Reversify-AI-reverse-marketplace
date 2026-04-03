@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Reversify</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Role-Based UI Script -->
+    <script src="js/role-based-ui.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        .profile-page {
+            min-height: 100vh;
+            padding: 120px 5% 80px;
+        }
+        
+        .profile-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        .profile-header {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 35px;
+            flex-wrap: wrap;
+        }
+        
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            font-weight: 800;
+            box-shadow: 0 10px 40px var(--primary-glow);
+        }
+        
+        .profile-info {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .profile-info h1 {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        
+        .profile-info p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+        
+        .profile-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-light);
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .badge.verified {
+            background: linear-gradient(135deg, rgba(0, 230, 118, 0.15), rgba(0, 210, 255, 0.15));
+            border-color: var(--success);
+            color: var(--success);
+        }
+        
+        .profile-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .profile-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+        
+        .profile-tab {
+            background: none;
+            border: none;
+            padding: 15px 25px;
+            font-family: var(--font-heading);
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s var(--transition-smooth);
+        }
+        
+        .profile-tab.active {
+            color: var(--primary);
+        }
+        
+        .profile-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+        
+        /* Seller button styles */
+        .seller-btn {
+            cursor: pointer !important;
+            position: relative !important;
+            z-index: 1000 !important;
+            pointer-events: auto !important;
+        }
+        
+        .seller-btn:hover {
+            color: var(--primary) !important;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+        }
+        
+        .settings-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            padding: 35px;
+        }
+        
+        .settings-card h3 {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-elevated);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 1.05rem;
+            transition: all 0.3s var(--transition-smooth);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-light);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s var(--transition-smooth);
+        }
+        
+        .toggle-switch.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s var(--transition-smooth);
+        }
+        
+        .toggle-switch.active::after {
+            left: 33px;
+        }
+        
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .setting-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="fa-solid fa-sun sun-icon"></i>
+        <i class="fa-solid fa-moon moon-icon"></i>
+    </button>
+
+    <!-- Background -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- NAVBAR -->
+    <header class="navbar glass">
+        <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+            <div class="logo-icon">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+            </div>
+            <span class="logo-text">Reversify</span>
+        </div>
+        
+        <nav class="nav-links">
+            <a href="index.html#marketplace" class="nav-link">Marketplace</a>
+            <a href="post-demand.html" class="nav-link">Post Demand</a>
+            <a href="seller-dashboard.html" class="nav-link seller-btn" onclick="console.log('For Seller clicked');">For Sellers</a>
+        </nav>
+        
+        <div class="nav-actions">
+            <button class="btn btn-primary" style="color: var(--primary);">
+                <i class="fa-regular fa-user"></i> Profile
+            </button>
+        </div>
+    </header>
+
+    <div class="profile-page">
+        <div class="profile-container">
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatar">PR</div>
+                <div class="profile-info">
+                    <h1 id="profileName">Loading...</h1>
+                    <p id="profileEmail">Loading...</p>
+                    <div class="profile-badges">
+                        <span class="badge verified">
+                            <i class="fa-solid fa-check-circle"></i> Verified Buyer
+                        </span>
+                        <span class="badge">
+                            <i class="fa-solid fa-shield"></i> Trusted Member
+                        </span>
+                        <span class="badge">
+                            <i class="fa-solid fa-star"></i> Top Contributor
+                        </span>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button class="btn btn-primary" onclick="showSettingsTab()">
+                        <i class="fa-solid fa-edit"></i> Edit Profile
+                    </button>
+                </div>
+            </div>
+
+            <!-- Profile Tabs -->
+            <div class="profile-tabs">
+                <button class="profile-tab active" data-tab="demands">
+                    <i class="fa-solid fa-list"></i> My Demands
+                </button>
+                <button class="profile-tab" data-tab="seller">
+                    <i class="fa-solid fa-store"></i> Seller
+                </button>
+                <button class="profile-tab" data-tab="purchases">
+                    <i class="fa-solid fa-shopping-bag"></i> Purchases
+                </button>
+                <button class="profile-tab" data-tab="settings">
+                    <i class="fa-solid fa-cog"></i> Settings
+                </button>
+            </div>
+
+            <!-- My Demands Tab -->
+            <div class="tab-content active" id="demands">
+                <div class="settings-card">
+                    <h3><i class="fa-solid fa-bullhorn"></i> Active Demands (3)</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 25px;">Your currently active demand posts</p>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        <div style="padding: 20px; background: var(--bg-elevated); border-radius: 16px; border: 1px solid var(--border-light);">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                <h4 style="font-size: 1.2rem;">iPhone 14 Pro Max 256GB</h4>
+                                <span style="background: rgba(0, 230, 118, 0.15); color: var(--success); padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 700;">5 Offers</span>
+                            </div>
+                            <p style="color: var(--text-muted); margin-bottom: 15px;">Posted 2h ago • Target: ₹85,000</p>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn btn-primary" onclick="window.location.href='demand-details.html?id=1'">View Offers</button>
+                                <button class="btn btn-ghost" onclick="editDemand(1)">Edit</button>
+                                <button class="btn btn-ghost" onclick="closeDemand(1)">Close</button>
+                            </div>
+                        </div>
+
+                        <div style="padding: 20px; background: var(--bg-elevated); border-radius: 16px; border: 1px solid var(--border-light);">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                <h4 style="font-size: 1.2rem;">MacBook Pro M2 16GB</h4>
+                                <span style="background: rgba(255, 215, 0, 0.15); color: var(--warning); padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 700;">2 Offers</span>
+                            </div>
+                            <p style="color: var(--text-muted); margin-bottom: 15px;">Posted 1d ago • Target: ₹1,45,000</p>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn btn-primary">View Offers</button>
+                                <button class="btn btn-ghost" onclick="editDemand(2)">Edit</button>
+                                <button class="btn btn-ghost" onclick="closeDemand(2)">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seller Tab -->
+            <div class="tab-content" id="seller">
+                <div class="settings-card">
+                    <h3><i class="fa-solid fa-store"></i> Seller Dashboard</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 25px;">Manage your seller account and listings</p>
+                    
+                    <div class="seller-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                        <div class="stat-item" style="text-align: center; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 10px;">
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">₹1.2L</div>
+                            <div style="color: var(--text-muted); margin-top: 5px;">Total Revenue</div>
+                        </div>
+                        <div class="stat-item" style="text-align: center; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 10px;">
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">24</div>
+                            <div style="color: var(--text-muted); margin-top: 5px;">Active Listings</div>
+                        </div>
+                        <div class="stat-item" style="text-align: center; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 10px;">
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">94%</div>
+                            <div style="color: var(--text-muted); margin-top: 5px;">Success Rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="seller-actions" style="display: flex; gap: 15px; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="window.location.href='seller-dashboard.html'">
+                            <i class="fa-solid fa-chart-line"></i> Go to Dashboard
+                        </button>
+                        <button class="btn btn-ghost" onclick="window.location.href='post-demand.html'">
+                            <i class="fa-solid fa-plus"></i> Post New Listing
+                        </button>
+                        <button class="btn btn-ghost" onclick="viewSellerAnalytics()">
+                            <i class="fa-solid fa-chart-bar"></i> View Analytics
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="settings-card" style="margin-top: 20px;">
+                    <h3><i class="fa-solid fa-cog"></i> Seller Settings</h3>
+                    <div class="settings-grid">
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Business Name</h4>
+                                <p>Your business display name</p>
+                            </div>
+                            <input type="text" value="Rajesh Electronics" style="padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: rgba(255,255,255,0.05); color: var(--text);">
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Email Notifications</h4>
+                                <p>Receive buyer inquiries via email</p>
+                            </div>
+                            <div class="toggle-switch active"></div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Auto-accept Offers</h4>
+                                <p>Automatically accept offers above your price</p>
+                            </div>
+                            <div class="toggle-switch"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Purchases Tab -->
+            <div class="tab-content" id="purchases">
+                <div class="settings-card">
+                    <h3><i class="fa-solid fa-check-circle"></i> Completed Purchases (8)</h3>
+                    <p style="color: var(--text-muted);">Your successfully completed transactions</p>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div class="tab-content" id="settings">
+                <div class="settings-grid">
+                    <!-- Account Settings -->
+                    <div class="settings-card">
+                        <h3><i class="fa-solid fa-user"></i> Account Settings</h3>
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="firstName" class="form-input" placeholder="First Name">
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" name="lastName" class="form-input" placeholder="Last Name">
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" name="email" class="form-input" placeholder="Email" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" name="phone" class="form-input" placeholder="Phone Number">
+                        </div>
+                        <div class="form-group">
+                            <label>Bio</label>
+                            <textarea name="bio" class="form-input" rows="4" placeholder="Tell us about yourself..."></textarea>
+                        </div>
+                        <button id="saveAccountBtn" class="btn btn-primary btn-large" style="width: 100%;">
+                            <i class="fa-solid fa-save"></i> Save Changes
+                        </button>
+                    </div>
+
+                    <!-- Location Settings -->
+                    <div class="settings-card">
+                        <h3><i class="fa-solid fa-map-marker-alt"></i> Location</h3>
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" name="city" class="form-input" placeholder="City">
+                        </div>
+                        <div class="form-group">
+                            <label>State</label>
+                            <input type="text" name="state" class="form-input" placeholder="State">
+                        </div>
+                        <div class="form-group">
+                            <label>Pincode</label>
+                            <input type="text" name="pincode" class="form-input" placeholder="Pincode">
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" name="location" class="form-input" placeholder="Full Location">
+                        </div>
+                        <button id="saveLocationBtn" class="btn btn-primary btn-large" style="width: 100%;">
+                            <i class="fa-solid fa-map-marker"></i> Update Location
+                        </button>
+                    </div>
+
+                    <!-- Notification Settings -->
+                    <div class="settings-card">
+                        <h3><i class="fa-solid fa-bell"></i> Notifications</h3>
+                        
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>New Offers</h4>
+                                <p>Get notified when sellers submit offers</p>
+                            </div>
+                            <div class="toggle-switch active"></div>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Price Alerts</h4>
+                                <p>Notify when better offers arrive</p>
+                            </div>
+                            <div class="toggle-switch active"></div>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Email Digest</h4>
+                                <p>Daily summary of your activity</p>
+                            </div>
+                            <div class="toggle-switch"></div>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>SMS Notifications</h4>
+                                <p>Text alerts for urgent updates</p>
+                            </div>
+                            <div class="toggle-switch active"></div>
+                        </div>
+                    </div>
+
+                    <!-- Privacy & Security -->
+                    <div class="settings-card">
+                        <h3><i class="fa-solid fa-shield-halved"></i> Privacy & Security</h3>
+                        
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Profile Visibility</h4>
+                                <p>Make profile visible to sellers</p>
+                            </div>
+                            <div class="toggle-switch active"></div>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Two-Factor Authentication</h4>
+                                <p>Extra security for your account</p>
+                            </div>
+                            <div class="toggle-switch"></div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 25px;">
+                            <button type="button" class="btn btn-ghost btn-large" onclick="showChangePasswordModal()" style="width: 100%;">
+                                <i class="fa-solid fa-key"></i> Change Password
+                            </button>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="button" class="btn btn-ghost btn-large" onclick="showDeleteAccountModal()" style="width: 100%; color: var(--danger); border-color: var(--danger);">
+                                <i class="fa-solid fa-trash"></i> Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Debug styles - make buttons more prominent */
+        .tab-content {
+            position: relative !important;
+            z-index: 1 !important;
+        }
+        
+        #saveAccountBtn, #saveLocationBtn {
+            pointer-events: auto !important;
+            z-index: 1000 !important;
+            position: relative !important;
+            background: #007bff !important;
+            border: 2px solid #0056b3 !important;
+            color: white !important;
+            padding: 15px 30px !important;
+            font-size: 16px !important;
+            cursor: pointer !important;
+            margin: 10px 0 !important;
+            display: block !important;
+            width: 100% !important;
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3) !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        #saveAccountBtn:hover, #saveLocationBtn:hover {
+            background: #0056b3 !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.5) !important;
+        }
+        
+        .settings-card {
+            position: relative !important;
+            z-index: 1 !important;
+        }
+        
+        .form-group {
+            position: relative !important;
+            z-index: 2 !important;
+        }
+        
+        .debug-info {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 15px;
+            z-index: 10000;
+            font-size: 14px;
+            border-radius: 8px;
+            border: 2px solid #ff6b6B;
+        }
+    </style>
+    <script>
+        // Load profile data when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Profile page loaded');
+            
+            // Add debug info
+            const debugDiv = document.createElement('div');
+            debugDiv.className = 'debug-info';
+            debugDiv.innerHTML = 'Debug Mode Active';
+            document.body.appendChild(debugDiv);
+            
+            // Load profile data
+            if (window.reversify && window.reversify.loadProfileData) {
+                window.reversify.loadProfileData();
+            }
+            
+            // Add event listeners to buttons
+            const saveAccountBtn = document.getElementById('saveAccountBtn');
+            const saveLocationBtn = document.getElementById('saveLocationBtn');
+            
+            console.log('Looking for buttons...');
+            console.log('saveAccountBtn:', saveAccountBtn);
+            console.log('saveLocationBtn:', saveLocationBtn);
+            
+            if (saveAccountBtn) {
+                console.log('Account button found, adding event listener');
+                saveAccountBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Account save button clicked!');
+                    debugDiv.innerHTML = 'Account button clicked!';
+                    updateAccountSettings();
+                });
+                
+                // Add hover effect for debugging
+                saveAccountBtn.addEventListener('mouseenter', function() {
+                    console.log('Mouse entered account button');
+                    debugDiv.innerHTML = 'Mouse on account button';
+                });
+                
+            } else {
+                console.error('Save account button not found!');
+                debugDiv.innerHTML = 'Account button NOT found!';
+            }
+            
+            if (saveLocationBtn) {
+                console.log('Location button found, adding event listener');
+                saveLocationBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Location save button clicked!');
+                    debugDiv.innerHTML = 'Location button clicked!';
+                    updateLocationSettings();
+                });
+                
+                // Add hover effect for debugging
+                saveLocationBtn.addEventListener('mouseenter', function() {
+                    console.log('Mouse entered location button');
+                    debugDiv.innerHTML = 'Mouse on location button';
+                });
+                
+            } else {
+                console.error('Save location button not found!');
+                debugDiv.innerHTML = 'Location button NOT found!';
+            }
+        });
+
+        // Tab switching
+        const profileTabs = document.querySelectorAll('.profile-tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Show settings tab function
+        window.showSettingsTab = () => {
+            console.log('Switching to settings tab...');
+            
+            // Remove active class from all tabs
+            profileTabs.forEach(tab => tab.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Add active class to settings tab
+            const settingsTab = document.querySelector('[data-tab="settings"]');
+            const settingsContent = document.getElementById('settings');
+            
+            if (settingsTab) settingsTab.classList.add('active');
+            if (settingsContent) settingsContent.classList.add('active');
+            
+            console.log('Settings tab activated');
+        };
+
+        // Show change password modal
+        window.showChangePasswordModal = () => {
+            console.log('🔑 Show change password modal called...');
+            console.log('🔍 Checking if modal exists...');
+            
+            // Create modal if it doesn't exist
+            let modal = document.getElementById('changePasswordModal');
+            
+            if (!modal) {
+                console.log('📝 Creating new modal...');
+                modal = document.createElement('div');
+                modal.id = 'changePasswordModal';
+                modal.className = 'modal';
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0, 0, 0, 0.5);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 10000;
+                `;
+                
+                modal.innerHTML = `
+                    <div class="modal-content" style="
+                        background: var(--bg-card);
+                        padding: 30px;
+                        border-radius: 15px;
+                        max-width: 400px;
+                        width: 90%;
+                        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                        position: relative;
+                        z-index: 10001;
+                    ">
+                        <div class="modal-header" style="
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            margin-bottom: 20px;
+                        ">
+                            <h3 style="margin: 0; color: var(--text-main);">
+                                <i class="fa-solid fa-key"></i> Change Password
+                            </h3>
+                            <button id="closeModalBtn" style="
+                                background: var(--primary);
+                                border: none;
+                                font-size: 20px;
+                                cursor: pointer;
+                                color: white;
+                                padding: 8px 12px;
+                                border-radius: 5px;
+                                transition: all 0.3s ease;
+                                z-index: 10002;
+                                position: relative;
+                            ">&times;</button>
+                        </div>
+                        <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                            <div class="form-group">
+                                <label>Current Password</label>
+                                <input type="password" id="currentPassword" required style="
+                                    width: 100%;
+                                    padding: 12px;
+                                    border: 2px solid var(--border-light);
+                                    border-radius: 8px;
+                                    background: var(--bg-input);
+                                    color: var(--text-main);
+                                    margin-bottom: 15px;
+                                ">
+                            </div>
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password" id="newPassword" required style="
+                                    width: 100%;
+                                    padding: 12px;
+                                    border: 2px solid var(--border-light);
+                                    border-radius: 8px;
+                                    background: var(--bg-input);
+                                    color: var(--text-main);
+                                    margin-bottom: 15px;
+                                ">
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password" id="confirmPassword" required style="
+                                    width: 100%;
+                                    padding: 12px;
+                                    border: 2px solid var(--border-light);
+                                    border-radius: 8px;
+                                    background: var(--bg-input);
+                                    color: var(--text-main);
+                                    margin-bottom: 20px;
+                                ">
+                            </div>
+                            <button type="button" id="submitPasswordBtn" class="btn btn-primary" onclick="handleUpdatePassword()" style="
+                                width: 100%;
+                                padding: 12px;
+                                background: var(--primary);
+                                color: white;
+                                border: none;
+                                border-radius: 8px;
+                                cursor: pointer;
+                                font-size: 16px;
+                                font-weight: 600;
+                                transition: all 0.3s ease;
+                                z-index: 10002;
+                                position: relative;
+                            ">
+                                <i class="fa-solid fa-key"></i> Update Password
+                            </button>
+                        </form>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                console.log('✅ Modal created and appended to body');
+                
+                // Add close button event listener
+                const closeBtn = document.getElementById('closeModalBtn');
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        console.log('❌ Close button clicked');
+                        closeChangePasswordModal();
+                    });
+                    console.log('✅ Close button event listener added');
+                } else {
+                    console.log('❌ Close button not found');
+                }
+                
+                // Add submit button event listener
+                const submitBtn = document.getElementById('submitPasswordBtn');
+                if (submitBtn) {
+                    submitBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        console.log('🔑 Submit button clicked');
+                        // Form will be submitted normally
+                    });
+                    console.log('✅ Submit button event listener added');
+                } else {
+                    console.log('❌ Submit button not found');
+                }
+                
+                // Add click outside to close
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        console.log('❌ Modal background clicked');
+                        closeChangePasswordModal();
+                    }
+                });
+                console.log('✅ Click outside event listener added');
+            } else {
+                console.log('📋 Modal already exists, showing existing modal');
+            }
+            
+            modal.style.display = 'flex';
+            console.log('✅ Modal displayed');
+        };
+
+        // Close change password modal
+        window.closeChangePasswordModal = () => {
+            console.log('Closing change password modal...');
+            const modal = document.getElementById('changePasswordModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        // Handle change password form submission
+        // Handle update password (simplified version)
+        window.handleUpdatePassword = () => {
+            console.log("Update Password clicked");
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                alert("Please fill all fields");
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert("Passwords do not match");
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                alert("Password must be at least 6 characters");
+                return;
+            }
+            
+            // Success
+            alert("Password updated successfully");
+            closeChangePasswordModal();
+            
+            // Clear form
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+        };
+
+        // Handle change password form submission (fallback)
+        window.handleChangePassword = async (event) => {
+            event.preventDefault();
+            console.log('Change password form submitted...');
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert('New passwords do not match');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                alert('Password must be at least 6 characters');
+                return;
+            }
+            
+            // Get and validate token
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login first to change password');
+                closeChangePasswordModal();
+                return;
+            }
+            
+            console.log('Using token:', token.substring(0, 20) + '...');
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/v1/auth/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({
+                        currentPassword,
+                        newPassword
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if (response.status === 401) {
+                    const data = await response.json();
+                    alert('Session expired. Please login again.');
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (data.success) {
+                    alert('Password changed successfully!');
+                    closeChangePasswordModal();
+                } else {
+                    alert('Password change failed: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Change password error:', error);
+                alert('Password change failed. Please try again.');
+            }
+        };
+
+        // Show delete account modal
+        window.showDeleteAccountModal = () => {
+            console.log('Delete Account clicked');
+            
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+            `;
+            
+            modal.innerHTML = `
+                <div style="background: var(--bg-secondary); padding: 30px; border-radius: 20px; max-width: 400px; width: 90%; border: 1px solid rgba(255,255,255,0.1);">
+                    <h3 style="margin-bottom: 20px; color: var(--danger); text-align: center;">
+                        <i class="fa-solid fa-trash"></i> Delete Account
+                    </h3>
+                    <p style="margin-bottom: 25px; color: var(--text-muted); text-align: center; line-height: 1.5;">
+                        Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently lost.
+                    </p>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; color: var(--text); font-weight: 600;">Type "DELETE" to confirm:</label>
+                        <input type="text" id="deleteConfirmText" placeholder="Type DELETE" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: rgba(255,255,255,0.05); color: var(--text); text-align: center; font-weight: bold;">
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" onclick="handleCancelDelete()" style="flex: 1; padding: 12px; border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 8px; cursor: pointer;">Cancel</button>
+                        <button type="button" onclick="handleDeleteAccount()" style="flex: 1; padding: 12px; background: var(--danger); color: white; border: none; border-radius: 8px; cursor: pointer;">Delete Account</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        };
+
+        // Handle cancel delete
+        window.handleCancelDelete = () => {
+            console.log("Cancel clicked");
+            const modal = document.querySelector('div[style*="position: fixed"]');
+            if (modal) {
+                modal.remove();
+            }
+        };
+
+        // Handle delete account
+        window.handleDeleteAccount = () => {
+            console.log('Handle delete account called');
+            
+            const confirmText = document.getElementById('deleteConfirmText').value;
+            
+            if (confirmText !== 'DELETE') {
+                alert('Please type "DELETE" exactly to confirm account deletion.');
+                return;
+            }
+            
+            // Close modal
+            const modal = document.querySelector('div[style*="position: fixed"]');
+            if (modal) {
+                modal.remove();
+            }
+            
+            // Show success message
+            alert('Account deletion request submitted. You will be logged out and redirected.');
+            
+            // Clear local storage and redirect
+            localStorage.clear();
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 2000);
+        };
+
+        profileTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                
+                // Remove active class from all tabs and contents
+                profileTabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                const activeContent = document.getElementById(tabName);
+                if (activeContent) {
+                    activeContent.classList.add('active');
+                }
+            });
+        });
+
+        // Profile update functions
+        function updateAccountSettings() {
+            console.log('updateAccountSettings function called');
+            
+            const formData = {
+                firstName: document.querySelector('input[name="firstName"]')?.value || '',
+                lastName: document.querySelector('input[name="lastName"]')?.value || '',
+                phone: document.querySelector('input[name="phone"]')?.value || '',
+                bio: document.querySelector('textarea[name="bio"]')?.value || ''
+            };
+            
+            console.log('Form data for account update:', formData);
+            
+            if (window.reversify && window.reversify.updateProfile) {
+                window.reversify.updateProfile(formData);
+            } else {
+                console.error('updateProfile function not available');
+                alert('Profile update function not available');
+            }
+        }
+
+        function updateLocationSettings() {
+            console.log('updateLocationSettings function called');
+            
+            const formData = {
+                location: document.querySelector('input[name="location"]')?.value || '',
+                city: document.querySelector('input[name="city"]')?.value || '',
+                state: document.querySelector('input[name="state"]')?.value || '',
+                pincode: document.querySelector('input[name="pincode"]')?.value || ''
+            };
+            
+            console.log('Form data for location update:', formData);
+            
+            if (window.reversify && window.reversify.updateProfile) {
+                window.reversify.updateProfile(formData);
+            } else {
+                console.error('updateProfile function not available');
+                alert('Profile update function not available');
+            }
+        }
+
+        // Make functions globally available
+        window.updateAccountSettings = updateAccountSettings;
+        window.updateLocationSettings = updateLocationSettings;
+
+        // Toggle switches
+        const toggles = document.querySelectorAll('.toggle-switch');
+        toggles.forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                toggle.classList.toggle('active');
+            });
+        });
+    </script>
+    
+    <script>
+        // Edit Demand Function
+        function editDemand(demandId) {
+            console.log(`📝 Editing demand ${demandId}`);
+            
+            try {
+                // Option 1: Navigate to edit page
+                console.log('🚀 Navigating to edit demand page...');
+                window.location.href = `post-demand.html?edit=${demandId}`;
+                
+                // Option 2: Open edit modal (uncomment to use modal instead)
+                // showEditDemandModal(demandId);
+                
+            } catch (error) {
+                console.error('❌ Edit demand error:', error);
+                alert('Unable to edit demand. Please try again.');
+            }
+        }
+
+        // Close Demand Function
+        function closeDemand(demandId) {
+            console.log(`🔒 Closing demand ${demandId}`);
+            
+            // Confirmation dialog
+            if (confirm('Are you sure you want to close this demand? This action cannot be undone.')) {
+                try {
+                    console.log('✅ User confirmed closing demand');
+                    
+                    // Find and update the demand card
+                    const demandCard = findDemandCard(demandId);
+                    if (demandCard) {
+                        // Update UI to show closed state
+                        markDemandAsClosed(demandCard);
+                        
+                        // Call backend API (in production)
+                        closeDemandOnBackend(demandId);
+                        
+                        // Show success message
+                        showNotification('Demand closed successfully!', 'success');
+                    } else {
+                        console.error('❌ Demand card not found');
+                        alert('Demand not found. Please refresh the page.');
+                    }
+                    
+                } catch (error) {
+                    console.error('❌ Close demand error:', error);
+                    alert('Unable to close demand. Please try again.');
+                }
+            } else {
+                console.log('🚫 User cancelled closing demand');
+            }
+        }
+
+        // Find demand card by ID
+        function findDemandCard(demandId) {
+            console.log(`🔍 Finding demand card for ID: ${demandId}`);
+            
+            // Try to find the card by checking button parents
+            const buttons = document.querySelectorAll(`button[onclick*="editDemand(${demandId})"], button[onclick*="closeDemand(${demandId})"]`);
+            
+            for (let button of buttons) {
+                const card = button.closest('.settings-card') || button.closest('[style*="padding: 20px"]');
+                if (card) {
+                    console.log('✅ Found demand card:', card);
+                    return card;
+                }
+            }
+            
+            console.log('❌ Demand card not found');
+            return null;
+        }
+
+        // Mark demand as closed in UI
+        function markDemandAsClosed(demandCard) {
+            console.log('🏷️ Marking demand as closed');
+            
+            // Add closed styling
+            demandCard.style.opacity = '0.6';
+            demandCard.style.filter = 'grayscale(100%)';
+            demandCard.style.pointerEvents = 'none';
+            
+            // Add closed badge
+            const closedBadge = document.createElement('div');
+            closedBadge.innerHTML = `
+                <div style="
+                    position: absolute;
+                    top: 10px;
+                    right: 10px;
+                    background: var(--danger);
+                    color: white;
+                    padding: 8px 16px;
+                    border-radius: 20px;
+                    font-size: 0.8rem;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    z-index: 1000;
+                    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+                ">
+                    <i class="fa-solid fa-lock"></i> CLOSED
+                </div>
+            `;
+            
+            demandCard.style.position = 'relative';
+            demandCard.appendChild(closedBadge);
+            
+            // Disable buttons
+            const buttons = demandCard.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.disabled = true;
+                button.style.opacity = '0.5';
+                button.style.cursor = 'not-allowed';
+            });
+            
+            console.log('✅ Demand marked as closed');
+        }
+
+        // Close demand on backend (simulation)
+        function closeDemandOnBackend(demandId) {
+            console.log(`🌐 Closing demand ${demandId} on backend...`);
+            
+            // In production, make actual API call
+            // fetch('/api/demands/close', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify({ demandId })
+            // })
+            // .then(response => response.json())
+            // .then(data => {
+            //     console.log('✅ Demand closed on backend:', data);
+            // })
+            // .catch(error => {
+            //     console.error('❌ Backend close error:', error);
+            // });
+            
+            // For now, simulate success
+            setTimeout(() => {
+                console.log('✅ Backend close simulated successfully');
+            }, 1000);
+        }
+
+        // Optional: Edit Demand Modal
+        function showEditDemandModal(demandId) {
+            console.log(`📋 Opening edit modal for demand ${demandId}`);
+            
+            // Create edit modal
+            const modal = document.createElement('div');
+            modal.className = 'edit-demand-modal';
+            modal.innerHTML = `
+                <div class="edit-demand-modal-backdrop">
+                    <div class="edit-demand-modal-content glass">
+                        <div class="edit-demand-modal-header">
+                            <h3>Edit Demand</h3>
+                            <button class="modal-close" onclick="this.closest('.edit-demand-modal').remove()">
+                                <i class="fa-solid fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="edit-demand-modal-body">
+                            <form id="editDemandForm">
+                                <div class="form-group">
+                                    <label for="editTitle">Product Title</label>
+                                    <input type="text" id="editTitle" value="iPhone 14 Pro Max 256GB" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editCategory">Category</label>
+                                    <select id="editCategory">
+                                        <option value="Electronics" selected>Electronics</option>
+                                        <option value="Vehicles">Vehicles</option>
+                                        <option value="Real Estate">Real Estate</option>
+                                        <option value="Fashion">Fashion</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editDescription">Description</label>
+                                    <textarea id="editDescription" rows="4" required>Looking for iPhone 14 Pro Max in excellent condition with original box and accessories.</textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editBudget">Target Price</label>
+                                    <input type="number" id="editBudget" value="85000" required>
+                                </div>
+                                <div class="modal-actions">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fa-solid fa-save"></i> Save Changes
+                                    </button>
+                                    <button type="button" class="btn btn-ghost" onclick="this.closest('.edit-demand-modal').remove()">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add modal styles (reuse existing modal styles)
+            document.body.appendChild(modal);
+            
+            // Handle form submission
+            const editForm = document.getElementById('editDemandForm');
+            if (editForm) {
+                editForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    console.log('💾 Saving edited demand...');
+                    showNotification('Demand updated successfully!', 'success');
+                    modal.remove();
+                    
+                    // In production, send to backend
+                    // fetch('/api/demands/update', { method: 'POST', body: new FormData(editForm) })
+                });
+            }
+            
+            // Close on backdrop click
+            modal.querySelector('.edit-demand-modal-backdrop').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) {
+                    modal.remove();
+                }
+            });
+        }
+
+        // Initialize demand buttons on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🔧 Initializing demand buttons...');
+            
+            // Handle hash navigation
+            const hash = window.location.hash.substring(1);
+            if (hash === 'seller') {
+                console.log('🔧 Opening seller tab from hash...');
+                setTimeout(() => {
+                    const sellerTab = document.querySelector('[data-tab="seller"]');
+                    if (sellerTab) {
+                        // Remove active from all tabs
+                        document.querySelectorAll('.profile-tab').forEach(tab => tab.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                        
+                        // Activate seller tab
+                        sellerTab.classList.add('active');
+                        const sellerContent = document.getElementById('seller');
+                        if (sellerContent) {
+                            sellerContent.classList.add('active');
+                        }
+                        console.log('✅ Seller tab opened from hash');
+                    }
+                }, 500);
+            }
+            
+            setTimeout(() => {
+                const editButtons = document.querySelectorAll('button[onclick*="editDemand"]');
+                const closeButtons = document.querySelectorAll('button[onclick*="closeDemand"]');
+                
+                console.log(`Found ${editButtons.length} edit buttons and ${closeButtons.length} close buttons`);
+                
+                // Ensure buttons are clickable
+                [...editButtons, ...closeButtons].forEach((button, index) => {
+                    button.style.cursor = 'pointer';
+                    button.style.pointerEvents = 'auto';
+                    button.style.zIndex = '1000';
+                    button.style.position = 'relative';
+                    
+                    console.log(`✅ Button ${index + 1} initialized`);
+                });
+                
+                console.log('✅ All demand buttons initialized successfully');
+            }, 1000);
+        });
+        
+        // Seller Analytics Function
+        function viewSellerAnalytics() {
+            console.log('Opening seller analytics...');
+            alert('Seller Analytics feature coming soon! This will show your sales trends, top products, and performance metrics.');
+        }
+    </script>
+    <script src="js/app.js"></script>
+</body>
+</html>

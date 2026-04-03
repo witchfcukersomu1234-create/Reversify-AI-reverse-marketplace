@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages | Reversify</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Theme toggle -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="fa-solid fa-sun sun-icon"></i>
+        <i class="fa-solid fa-moon moon-icon"></i>
+    </button>
+
+    <div class="chat-page">
+
+        <!-- TOP NAVBAR -->
+        <header class="chat-navbar glass">
+            <div style="display:flex;align-items:center;gap:16px">
+                <div class="logo" onclick="window.location.href='index.html'" style="cursor:pointer">
+                    <div class="logo-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+                    <span class="logo-text">Reversify</span>
+                </div>
+                <span style="color:var(--border-light);font-size:1.4rem">|</span>
+                <h1 style="font-family:var(--font-heading);font-size:1.1rem;font-weight:600;color:var(--text-muted)">
+                    <i class="fa-solid fa-comments" style="color:var(--primary);margin-right:8px"></i>Messages
+                </h1>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center">
+                <button class="btn btn-ghost" style="padding:8px 18px;font-size:.9rem" onclick="window.location.href='index.html'">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <button class="btn btn-primary" style="padding:8px 18px;font-size:.9rem" onclick="window.location.href='post-demand.html'">
+                    <i class="fa-solid fa-plus"></i> New Demand
+                </button>
+            </div>
+        </header>
+
+        <!-- SIDEBAR -->
+        <aside class="chat-sidebar" id="chatSidebar">
+            <div class="chat-sidebar-header">
+                <h2>Conversations <span style="background:var(--primary);color:#fff;font-size:.7rem;padding:2px 8px;border-radius:10px;font-family:var(--font-body)">4</span></h2>
+                <div class="chat-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="chatSearchInput" placeholder="Search conversations…">
+                </div>
+            </div>
+
+            <div class="chat-list" id="chatList">
+                <!-- Rendered by ChatSystem.renderSidebar() -->
+            </div>
+
+            <!-- New conversation CTA -->
+            <div style="padding:16px 24px;border-top:1px solid var(--border-light)">
+                <button class="btn btn-glow" style="width:100%;font-size:.9rem" onclick="window.location.href='marketplace.html'">
+                    <i class="fa-solid fa-magnifying-glass"></i> Find More Sellers
+                </button>
+            </div>
+        </aside>
+
+        <!-- CHAT WINDOW -->
+        <main class="chat-window">
+
+            <!-- Window header (dynamic) -->
+            <div class="chat-window-header glass" id="chatWindowHeader">
+                <!-- Filled by JS -->
+            </div>
+
+            <!-- Demand context strip -->
+            <div id="chatDemandStrip" class="chat-demand-strip">
+                <!-- Filled by JS -->
+            </div>
+
+            <!-- Messages area -->
+            <div class="chat-messages" id="chatMessages">
+                <!-- Filled by JS -->
+            </div>
+
+            <!-- Typing indicator (injected by JS if active) -->
+
+            <!-- Input bar -->
+            <div class="chat-input-bar glass">
+                <div class="chat-input-row">
+                    <button class="chat-input-btn" title="Emoji">
+                        <i class="fa-regular fa-face-smile"></i>
+                    </button>
+                    <button class="chat-input-btn" title="Attach file">
+                        <i class="fa-solid fa-paperclip"></i>
+                    </button>
+                    <textarea
+                        class="chat-input-field"
+                        id="chatInputField"
+                        placeholder="Type a message…"
+                        rows="1"
+                    ></textarea>
+                    <button class="chat-send-btn" id="chatSendBtn" title="Send">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+                <button class="offer-quick-btn" id="offerQuickBtn">
+                    <i class="fa-solid fa-tag"></i> Send an Offer
+                </button>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Emoji picker placeholder (non-functional, UI only) -->
+    <div id="emojiPicker" style="display:none;position:fixed;bottom:120px;left:380px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:16px;padding:16px;z-index:500;font-size:1.5rem;display:none;flex-wrap:wrap;gap:8px;max-width:280px">
+        😊 😂 👍 🙏 💯 🎉 🤝 💰 📦 ✅ ❌ 🔥 ⚡ 🚀
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

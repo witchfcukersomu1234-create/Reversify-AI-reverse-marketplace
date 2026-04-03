@@ -1,0 +1,17 @@
+{
+  "name": "reversify-frontend",
+  "version": "2.0.0",
+  "description": "Reversify Reverse Marketplace — Frontend UI",
+  "main": "index.html",
+  "scripts": {
+    "start": "start index.html",
+    "serve": "python -m http.server 5500",
+    "dev": "python -m http.server 5500",
+    "build": "echo 'No build process needed - static files ready'"
+  },
+  "keywords": ["reversify", "marketplace", "frontend", "html", "css", "javascript"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {},
+  "dependencies": {}
+}

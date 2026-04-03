@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Reversify</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .login-page {
+            min-height: 100vh;
+            padding: 120px 5% 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 40px var(--shadow);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .login-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: all 0.3s var(--transition-smooth);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+        
+        .btn-large {
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            width: 100%;
+        }
+        
+        .login-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-light);
+        }
+        
+        .login-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            background: var(--danger);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        .success-message {
+            background: var(--success);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+    <div class="login-page">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>REVERSIFY</h1>
+                <p>Sign in to your account</p>
+            </div>
+            
+            <div id="error-message" class="error-message"></div>
+            <div id="success-message" class="success-message"></div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-input" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-large">
+                    <i class="fa-solid fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+            
+            <div class="login-footer">
+                <p>Don't have an account? <a href="register.html">Sign up</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Login page loaded - DOM ready');
+            
+            const loginForm = document.getElementById('loginForm');
+            const errorDiv = document.getElementById('error-message');
+            const successDiv = document.getElementById('success-message');
+            
+            if (!loginForm) {
+                console.error('Login form not found!');
+                return;
+            }
+            
+            console.log('Login form found:', loginForm);
+            console.log('Error div found:', errorDiv);
+            console.log('Success div found:', successDiv);
+            
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                console.log('=== LOGIN FORM SUBMISSION STARTED ===');
+                
+                try {
+                    const email = document.getElementById('email').value;
+                    const password = document.getElementById('password').value;
+                    
+                    console.log('Login values:', { email, password: '***' });
+                    
+                    if (!email || !password) {
+                        console.log('Validation failed - missing fields');
+                        showError('Please fill in all fields');
+                        return;
+                    }
+                    
+                    console.log('Validation passed - making API call...');
+                    showLoading();
+                    
+                    const response = await fetch('http://localhost:5000/api/v1/auth/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ email, password })
+                    });
+                    
+                    console.log('Login API call made, response status:', response.status);
+                    
+                    if (!response.ok) {
+                        console.log('HTTP Error:', response.status, response.statusText);
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const data = await response.json();
+                    console.log('Login API Response:', data);
+                    
+                    if (data.success) {
+                        console.log('Login successful!');
+                        
+                        // Save token, user data, and role
+                        localStorage.setItem('token', data.data.token);
+                        localStorage.setItem('user', JSON.stringify(data.data.user));
+                        localStorage.setItem('userRole', data.data.user.role);
+                        console.log('Token, user data, and role saved to localStorage');
+                        console.log('User role:', data.data.user.role);
+                        
+                        showSuccess('Login successful! Redirecting to profile...');
+                        
+                        setTimeout(() => {
+                            console.log('Redirecting to profile page...');
+                            window.location.href = 'profile.html';
+                        }, 2000);
+                    } else {
+                        console.log('Login failed:', data.message);
+                        showError(data.message || 'Login failed');
+                    }
+                    
+                } catch (error) {
+                    console.error('Login error:', error);
+                    console.error('Error stack:', error.stack);
+                    showError('Login failed. Please try again.');
+                } finally {
+                    hideLoading();
+                }
+            });
+            
+            function showError(message) {
+                console.log('Showing login error:', message);
+                
+                let userMessage = message;
+                
+                if (message.includes('Invalid credentials')) {
+                    userMessage = 'Invalid email or password. Please check your credentials and try again.';
+                } else if (message.includes('User not found')) {
+                    userMessage = 'No account found with this email. Please check your email or register for a new account.';
+                } else if (message.includes('password')) {
+                    userMessage = 'Incorrect password. Please try again or reset your password.';
+                } else if (message.includes('email')) {
+                    userMessage = 'Please enter a valid email address.';
+                } else if (message.includes('required')) {
+                    userMessage = 'Please fill in all required fields.';
+                }
+                
+                if (errorDiv) {
+                    errorDiv.textContent = userMessage;
+                    errorDiv.style.display = 'block';
+                }
+                if (successDiv) {
+                    successDiv.style.display = 'none';
+                }
+            }
+            
+            function showSuccess(message) {
+                console.log('Showing login success:', message);
+                if (successDiv) {
+                    successDiv.textContent = message;
+                    successDiv.style.display = 'block';
+                }
+                if (errorDiv) {
+                    errorDiv.style.display = 'none';
+                }
+            }
+            
+            function showLoading() {
+                console.log('Showing login loading state');
+                const submitBtn = document.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing In...';
+                }
+            }
+            
+            function hideLoading() {
+                console.log('Hiding login loading state');
+                const submitBtn = document.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-sign-in-alt"></i> Sign In';
+                }
+            }
+        });
+    </script>
+    <script src="js/app.js"></script>
+</body>
+</html>

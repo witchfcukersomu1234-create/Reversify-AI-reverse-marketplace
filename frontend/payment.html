@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Payment | Reversify</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Background orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="noise-overlay"></div>
+
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="fa-solid fa-sun sun-icon"></i>
+        <i class="fa-solid fa-moon moon-icon"></i>
+    </button>
+
+    <!-- NAVBAR -->
+    <header class="navbar glass">
+        <div class="logo" onclick="window.location.href='index.html'" style="cursor:pointer">
+            <div class="logo-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+            <span class="logo-text">Reversify</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;color:var(--text-muted);font-size:.9rem">
+            <i class="fa-solid fa-shield-halved" style="color:var(--success)"></i>
+            256-bit SSL Secured Checkout
+        </div>
+        <button class="btn btn-ghost" style="padding:8px 18px;font-size:.9rem" onclick="history.back()">
+            <i class="fa-solid fa-xmark"></i> Cancel
+        </button>
+    </header>
+
+    <!-- PAYMENT PAGE -->
+    <div class="payment-page">
+        <div class="payment-container">
+
+            <!-- LEFT: Payment Form -->
+            <div>
+                <div class="payment-card">
+                    <h2><i class="fa-solid fa-lock"></i> Secure Payment</h2>
+
+                    <!-- Method selector -->
+                    <div class="payment-methods">
+                        <div class="payment-method active" data-method="card">
+                            <i class="fa-solid fa-credit-card"></i>
+                            <span>Card</span>
+                        </div>
+                        <div class="payment-method" data-method="upi">
+                            <i class="fa-solid fa-mobile-screen"></i>
+                            <span>UPI</span>
+                        </div>
+                        <div class="payment-method" data-method="netbanking">
+                            <i class="fa-solid fa-building-columns"></i>
+                            <span>Net Banking</span>
+                        </div>
+                    </div>
+
+                    <!-- CARD FORM -->
+                    <div class="method-form" id="card-form">
+                        <!-- Virtual card preview -->
+                        <div class="card-preview">
+                            <div class="card-brand"><i class="fa-brands fa-cc-visa"></i></div>
+                            <div class="card-chip">💳</div>
+                            <div class="card-number" id="previewCardNumber">•••• •••• •••• ••••</div>
+                            <div class="card-info">
+                                <div class="card-info-group">
+                                    <label>Card Holder</label>
+                                    <span id="previewName">YOUR NAME</span>
+                                </div>
+                                <div class="card-info-group">
+                                    <label>Expires</label>
+                                    <span id="previewExpiry">MM/YY</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-form">
+                            <div class="form-group">
+                                <label>Card Number</label>
+                                <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number">
+                            </div>
+                            <div class="form-group">
+                                <label>Cardholder Name</label>
+                                <input type="text" id="cardName" placeholder="As printed on card" autocomplete="cc-name">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Expiry Date</label>
+                                    <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5" autocomplete="cc-exp">
+                                </div>
+                                <div class="form-group">
+                                    <label>CVV</label>
+                                    <input type="password" id="cardCVV" placeholder="•••" maxlength="4" autocomplete="cc-csc">
+                                </div>
+                            </div>
+                            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:.9rem;color:var(--text-muted)">
+                                <input type="checkbox" style="accent-color:var(--primary)"> Save card for future payments
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- UPI FORM -->
+                    <div class="method-form upi-form" id="upi-form" style="display:none">
+                        <div class="upi-apps">
+                            <div class="upi-app" data-upi="GPay">
+                                <i class="fa-brands fa-google" style="color:#4285f4"></i>
+                                <span>Google Pay</span>
+                            </div>
+                            <div class="upi-app" data-upi="PhonePe">
+                                <i class="fa-solid fa-mobile-screen" style="color:#5f259f"></i>
+                                <span>PhonePe</span>
+                            </div>
+                            <div class="upi-app" data-upi="Paytm">
+                                <i class="fa-solid fa-wallet" style="color:#00baf2"></i>
+                                <span>Paytm</span>
+                            </div>
+                            <div class="upi-app" data-upi="BHIM">
+                                <i class="fa-solid fa-indian-rupee-sign" style="color:#ff6600"></i>
+                                <span>BHIM</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>UPI ID</label>
+                            <input type="text" id="upi-id-input" placeholder="yourname@upi">
+                        </div>
+                        <p style="font-size:.85rem;color:var(--text-muted);text-align:center">
+                            <i class="fa-solid fa-circle-info"></i> You will receive a payment request on your UPI app
+                        </p>
+                    </div>
+
+                    <!-- NET BANKING FORM -->
+                    <div class="method-form" id="netbanking-form" style="display:none">
+                        <div class="bank-list">
+                            <div class="bank-item" data-bank="SBI">
+                                <div class="bank-info">
+                                    <div class="bank-icon" style="color:#2196f3">🏛</div>
+                                    <div>
+                                        <div style="font-weight:600">State Bank of India</div>
+                                        <div style="font-size:.8rem;color:var(--text-muted)">SBI NetBanking</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right" style="color:var(--text-muted)"></i>
+                            </div>
+                            <div class="bank-item" data-bank="HDFC">
+                                <div class="bank-info">
+                                    <div class="bank-icon" style="color:#e53935">🏦</div>
+                                    <div>
+                                        <div style="font-weight:600">HDFC Bank</div>
+                                        <div style="font-size:.8rem;color:var(--text-muted)">HDFC NetBanking</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right" style="color:var(--text-muted)"></i>
+                            </div>
+                            <div class="bank-item" data-bank="ICICI">
+                                <div class="bank-info">
+                                    <div class="bank-icon" style="color:#ff6f00">🏧</div>
+                                    <div>
+                                        <div style="font-weight:600">ICICI Bank</div>
+                                        <div style="font-size:.8rem;color:var(--text-muted)">ICICI NetBanking</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right" style="color:var(--text-muted)"></i>
+                            </div>
+                            <div class="bank-item" data-bank="Axis">
+                                <div class="bank-info">
+                                    <div class="bank-icon" style="color:#b71c1c">💳</div>
+                                    <div>
+                                        <div style="font-weight:600">Axis Bank</div>
+                                        <div style="font-size:.8rem;color:var(--text-muted)">Axis NetBanking</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right" style="color:var(--text-muted)"></i>
+                            </div>
+                            <div class="bank-item" data-bank="Kotak">
+                                <div class="bank-info">
+                                    <div class="bank-icon" style="color:#e65100">🏪</div>
+                                    <div>
+                                        <div style="font-weight:600">Kotak Mahindra</div>
+                                        <div style="font-size:.8rem;color:var(--text-muted)">Kotak NetBanking</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right" style="color:var(--text-muted)"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pay button -->
+                <button class="pay-btn" id="payBtn" onclick="PaymentGateway.processPayment()">
+                    <i class="fa-solid fa-lock"></i>
+                    Pay Securely — <span id="payBtnAmount">₹82,000</span>
+                </button>
+
+                <!-- Security badges -->
+                <div class="security-badges">
+                    <div class="security-badge"><i class="fa-solid fa-shield-halved"></i> 256-bit SSL</div>
+                    <div class="security-badge"><i class="fa-solid fa-check-circle"></i> PCI DSS</div>
+                    <div class="security-badge"><i class="fa-solid fa-lock"></i> 3D Secure</div>
+                    <div class="security-badge"><i class="fa-solid fa-rotate-left"></i> Buyer Protection</div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Order Summary -->
+            <div class="order-summary">
+                <div class="payment-card">
+                    <h3 style="font-family:var(--font-heading);font-size:1.3rem;font-weight:700;margin-bottom:24px">
+                        <i class="fa-solid fa-receipt" style="color:var(--primary);margin-right:8px"></i> Order Summary
+                    </h3>
+
+                    <div class="offer-summary-box">
+                        <h4><i class="fa-solid fa-handshake" style="color:var(--success);margin-right:8px"></i>Accepted Offer</h4>
+                        <div class="offer-detail">
+                            <span>Product</span>
+                            <span>iPhone 14 Pro Max 256GB</span>
+                        </div>
+                        <div class="offer-detail">
+                            <span>Seller</span>
+                            <span>Rahul Mehta ⭐ 4.9</span>
+                        </div>
+                        <div class="offer-detail">
+                            <span>Condition</span>
+                            <span>Excellent (3 months old)</span>
+                        </div>
+                        <div class="offer-detail">
+                            <span>Delivery</span>
+                            <span style="color:var(--success)">2–3 business days</span>
+                        </div>
+                    </div>
+
+                    <div class="order-item">
+                        <div class="order-item-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+                        <div class="order-item-info">
+                            <h4>iPhone 14 Pro Max</h4>
+                            <p>256GB · Space Black · Unlocked</p>
+                        </div>
+                        <div class="order-item-price" id="offer-amount-display">₹82,000</div>
+                    </div>
+
+                    <div class="order-totals">
+                        <div class="order-row">
+                            <span>Item Total</span>
+                            <span>₹82,000</span>
+                        </div>
+                        <div class="order-row">
+                            <span>Platform Fee (2%)</span>
+                            <span>₹1,640</span>
+                        </div>
+                        <div class="order-row">
+                            <span>Secure Escrow</span>
+                            <span style="color:var(--success)">Free</span>
+                        </div>
+                        <div class="order-row">
+                            <span>Shipping</span>
+                            <span style="color:var(--success)">Free</span>
+                        </div>
+                        <div class="order-row total">
+                            <span>Total</span>
+                            <span>₹83,640</span>
+                        </div>
+                    </div>
+
+                    <!-- Escrow info -->
+                    <div style="margin-top:24px;padding:16px;background:linear-gradient(135deg,rgba(0,230,118,.06),rgba(0,210,255,.06));border:1px solid rgba(0,230,118,.2);border-radius:14px">
+                        <p style="font-size:.85rem;color:var(--text-muted);line-height:1.7">
+                            <i class="fa-solid fa-shield-halved" style="color:var(--success);margin-right:6px"></i>
+                            <strong style="color:var(--text-main)">Reversify Escrow Protection</strong><br>
+                            Your payment is held securely until you confirm delivery and item condition. Full refund guaranteed if item doesn't match the description.
+                        </p>
+                    </div>
+
+                    <!-- Payment logos -->
+                    <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px;opacity:.6">
+                        <i class="fa-brands fa-cc-visa" style="font-size:2rem"></i>
+                        <i class="fa-brands fa-cc-mastercard" style="font-size:2rem"></i>
+                        <i class="fa-brands fa-cc-amex" style="font-size:2rem"></i>
+                        <i class="fa-brands fa-cc-rupay" style="font-size:2rem"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PAYMENT SUCCESS OVERLAY -->
+    <div class="payment-success-overlay" id="paymentSuccessOverlay">
+        <div class="success-modal glass">
+            <div class="success-icon-ring">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2>Payment Successful!</h2>
+            <p>Your payment has been processed securely. The seller has been notified and will ship your item within 24 hours.</p>
+            <p class="tx-id">Transaction ID: <strong id="successTxId">TXN000000</strong></p>
+            <div style="display:flex;flex-direction:column;gap:12px">
+                <button class="btn btn-glow" style="width:100%" onclick="window.location.href='profile.html'">
+                    <i class="fa-solid fa-box"></i> Track Your Order
+                </button>
+                <button class="btn btn-ghost" style="width:100%" onclick="window.location.href='index.html'">
+                    Continue Shopping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

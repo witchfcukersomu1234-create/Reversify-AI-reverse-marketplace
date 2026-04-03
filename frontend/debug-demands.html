@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Demands - Reversify</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .success { color: green; }
+        .error { color: red; }
+        .warning { color: orange; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        .demand-card { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; border: 1px solid #ddd; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 20px 0; }
+        .stat-card { background: white; padding: 20px; border-radius: 8px; text-align: center; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Reversify Demands Debug</h1>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>API Status</h3>
+                <div id="apiStatus">Checking...</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Demands</h3>
+                <div id="totalDemands">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Last Updated</h3>
+                <div id="lastUpdated">-</div>
+            </div>
+        </div>
+
+        <div style="margin: 20px 0;">
+            <button onclick="testAPI()">🔄 Test API</button>
+            <button onclick="testRawAPI()">🧪 Test Raw API</button>
+            <button onclick="clearResults()">🗑️ Clear Results</button>
+        </div>
+
+        <div id="result"></div>
+        <div id="demandsList"></div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            API_BASE: window.location.protocol === 'file:' 
+                ? 'http://localhost:5000/api/v1'
+                : `${window.location.protocol}//${window.location.hostname}:5000/api/v1`
+        };
+
+        console.log('🔧 Debug page loaded with API_BASE:', CONFIG.API_BASE);
+
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            const demandsDiv = document.getElementById('demandsList');
+            const statusDiv = document.getElementById('apiStatus');
+            const totalDiv = document.getElementById('totalDemands');
+            const updatedDiv = document.getElementById('lastUpdated');
+
+            resultDiv.innerHTML = '<p>🔄 Testing API...</p>';
+            demandsDiv.innerHTML = '';
+            statusDiv.textContent = 'Testing...';
+
+            try {
+                console.log('🔄 Fetching from:', `${CONFIG.API_BASE}/demands`);
+                const response = await fetch(`${CONFIG.API_BASE}/demands`);
+                const data = await response.json();
+
+                console.log('📊 API Response:', data);
+
+                if (data.success) {
+                    statusDiv.innerHTML = '<span class="success">✅ Online</span>';
+                    totalDiv.textContent = data.data.demands.length;
+                    updatedDiv.textContent = new Date().toLocaleTimeString();
+
+                    resultDiv.innerHTML = `
+                        <h2 class="success">✅ API Success!</h2>
+                        <p><strong>Found ${data.data.demands.length} demands</strong></p>
+                        <p><strong>Pagination:</strong> Page ${data.data.pagination.page} of ${data.data.pagination.pages}</p>
+                        <h3>Response Data:</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+
+                    // Render individual demands
+                    demandsDiv.innerHTML = '<h3>📋 Individual Demands:</h3>';
+                    data.data.demands.forEach((demand, index) => {
+                        const demandCard = document.createElement('div');
+                        demandCard.className = 'demand-card';
+                        demandCard.innerHTML = `
+                            <h4>#${index + 1}: ${demand.title}</h4>
+                            <p><strong>ID:</strong> ${demand.id}</p>
+                            <p><strong>Category:</strong> ${demand.category}</p>
+                            <p><strong>Price:</strong> ${demand.price}</p>
+                            <p><strong>Location:</strong> ${demand.location}</p>
+                            <p><strong>Status:</strong> ${demand.status}</p>
+                            <p><strong>Urgent:</strong> ${demand.urgent ? 'Yes' : 'No'}</p>
+                            <p><strong>Bids:</strong> ${demand.bids}</p>
+                            <p><strong>Posted:</strong> ${demand.timeAgo}</p>
+                            <p><strong>Description:</strong> ${demand.description}</p>
+                        `;
+                        demandsDiv.appendChild(demandCard);
+                    });
+
+                } else {
+                    statusDiv.innerHTML = '<span class="error">❌ API Error</span>';
+                    resultDiv.innerHTML = `<h2 class="error">❌ API Error: ${data.message}</h2>`;
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<span class="error">❌ Offline</span>';
+                resultDiv.innerHTML = `<h2 class="error">❌ Network Error: ${error.message}</h2>`;
+                console.error('API Test Error:', error);
+            }
+        }
+
+        async function testRawAPI() {
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = '<p>🧪 Testing Raw API (no filters)...</p>';
+
+            try {
+                console.log('🧪 Fetching from:', `${CONFIG.API_BASE}/test-demands`);
+                const response = await fetch(`${CONFIG.API_BASE}/test-demands`);
+                const data = await response.json();
+
+                console.log('🧪 Raw API Response:', data);
+
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <h2 class="success">🧪 Raw API Success!</h2>
+                        <p><strong>Found ${data.count} raw demands</strong></p>
+                        <h3>Raw Data:</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<h2 class="error">🧪 Raw API Error: ${data.message}</h2>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<h2 class="error">🧪 Raw Network Error: ${error.message}</h2>`;
+                console.error('Raw API Test Error:', error);
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('result').innerHTML = '';
+            document.getElementById('demandsList').innerHTML = '';
+            document.getElementById('apiStatus').textContent = 'Ready';
+            document.getElementById('totalDemands').textContent = '-';
+            document.getElementById('lastUpdated').textContent = '-';
+        }
+
+        // Auto-test on page load
+        window.onload = () => {
+            console.log('🚀 Auto-testing API...');
+            setTimeout(testAPI, 1000);
+        };
+    </script>
+</body>
+</html>
